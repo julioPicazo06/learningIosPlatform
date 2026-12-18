@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "lobo_01_cachorro.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

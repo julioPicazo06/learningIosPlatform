@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "nivel_03_programador.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

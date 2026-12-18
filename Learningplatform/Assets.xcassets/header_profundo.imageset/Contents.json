@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "header_profundo.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

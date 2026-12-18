@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "nivel_01_aprendiz.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

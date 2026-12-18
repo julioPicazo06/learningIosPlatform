@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "leccion_reactivo.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

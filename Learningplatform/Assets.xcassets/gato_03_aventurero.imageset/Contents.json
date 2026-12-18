@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "gato_03_aventurero.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

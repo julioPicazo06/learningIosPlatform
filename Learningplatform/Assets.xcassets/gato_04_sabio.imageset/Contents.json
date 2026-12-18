@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "gato_04_sabio.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

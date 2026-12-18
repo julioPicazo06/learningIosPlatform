@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "leccion_wrappers.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

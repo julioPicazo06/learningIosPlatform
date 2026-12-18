@@ -1,0 +1,3238 @@
+{
+  "courses": [
+    {
+      "emoji": "🐦",
+      "id": "swift",
+      "name": "Swift & iOS",
+      "summary": "Fundamentos, tipos, concurrencia, SwiftUI, UIKit, arquitecturas, librerías, testing y un proyecto final.",
+      "tagline": "De let/var a VIPER, MMVC, Clean y Swift 6",
+      "worlds": [
+        {
+          "accentHex": "#A3D53E",
+          "emoji": "🏝️",
+          "id": "fundamentos",
+          "lessons": [
+            {
+              "blocks": [
+                {
+                  "body": "En Swift guardas valores con dos palabras clave:\n\nlet → constante: se asigna una vez y no cambia.\nvar → variable: puede cambiar después.\n\nRegla de oro: usa let siempre y cambia a var solo si el compilador te lo pide. El código queda más seguro y más fácil de razonar.",
+                  "type": "text"
+                },
+                {
+                  "source": "let nombre = \"Swifty\"       // constante (tipo inferido: String)\nvar vidas = 3               // variable (tipo inferido: Int)\nvidas -= 1                  // permitido\n// nombre = \"Otro\"          // error de compilación\nlet puntos: Int = 100       // tipo explícito (opcional)",
+                  "title": "Basics.swift",
+                  "type": "code"
+                },
+                {
+                  "body": "Swift tiene inferencia de tipos: no necesitas escribir Int o String casi nunca; el compilador lo deduce.",
+                  "type": "tip"
+                },
+                {
+                  "distractors": [
+                    "const",
+                    "val",
+                    "mut"
+                  ],
+                  "prompt": "Declara una constante y una variable.",
+                  "template": "[[let]] planeta = \"Tierra\"\n[[var]] temperatura = 15\ntemperatura = 20",
+                  "type": "fill"
+                },
+                {
+                  "source": "let x = 5\nx = 6",
+                  "type": "code"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Las constantes declaradas con let son inmutables. El compilador te avisa antes de ejecutar.",
+                  "options": [
+                    "Compila y x vale 6",
+                    "Error: no se puede asignar a una constante",
+                    "Compila, x sigue valiendo 5",
+                    "Crash en tiempo de ejecución"
+                  ],
+                  "question": "¿Qué pasa al compilar este código?",
+                  "type": "quiz"
+                }
+              ],
+              "id": "vars",
+              "title": "Variables y constantes: let vs var"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Los tipos básicos son Int, Double, Bool, String y Character. Swift es fuertemente tipado: nunca convierte entre tipos de forma implícita, tú lo haces explícito.",
+                  "type": "text"
+                },
+                {
+                  "source": "let edad: Int = 30\nlet altura: Double = 1.75\nlet activo: Bool = true\nlet letra: Character = \"S\"\n\nlet nombre = \"Ana\"\nprint(\"Hola, \\(nombre). Tienes \\(edad) años.\")   // interpolación\n\nlet total = Double(edad) + altura               // conversión explícita\nlet multi = \"\"\"\n  Esto es un string\n  de varias líneas\n  \"\"\"",
+                  "title": "Tipos.swift",
+                  "type": "code"
+                },
+                {
+                  "source": "let a = 7\nlet b = 2\nprint(a / b)",
+                  "type": "code"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Con dos Int, la división es entera: 7 / 2 = 3. Para decimales necesitas Double.",
+                  "options": [
+                    "3.5",
+                    "3",
+                    "4",
+                    "No compila"
+                  ],
+                  "question": "¿Qué imprime este código?",
+                  "type": "quiz"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Una vez que i es Int y d es Double, Swift no los mezcla. Los literales (5 + 2.5) sí se adaptan.",
+                  "options": [
+                    "let t = 5 + 2.5",
+                    "let i = 5; let d = 2.5; let r = i + d",
+                    "let r = Double(5) + 2.5",
+                    "let s = \"a\" + \"b\""
+                  ],
+                  "question": "¿Cuál de estas líneas NO compila?",
+                  "type": "quiz"
+                },
+                {
+                  "distractors": [
+                    "$nombre",
+                    "{nombre}",
+                    "#nombre"
+                  ],
+                  "prompt": "Usa interpolación de strings.",
+                  "template": "let nombre = \"Ana\"\nprint(\"Hola, [[\\(nombre)]]!\")",
+                  "type": "fill"
+                }
+              ],
+              "id": "tipos",
+              "title": "Tipos básicos y Strings"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Un opcional (Int?) es una caja que puede contener un valor o nada (nil). Es la forma en que Swift evita el famoso null pointer. Juega con la caja y mira cómo se comporta cada técnica de unwrapping:",
+                  "type": "text"
+                },
+                {
+                  "name": "optional",
+                  "type": "widget"
+                },
+                {
+                  "source": "var apodo: String? = nil\n\n// 1) if let: usa el valor solo si existe\nif let a = apodo { print(\"Apodo: \\(a)\") } else { print(\"Sin apodo\") }\n\n// 2) guard let: salida temprana\nfunc saludar(_ n: String?) {\n    guard let n = n else { return }\n    print(\"Hola \\(n)\")\n}\n\n// 3) ?? valor por defecto\nlet visible = apodo ?? \"Anónimo\"\n\n// 4) Optional chaining\nlet largo = apodo?.count          // Int?\n\n// 5) ! (force unwrap) → CRASH si es nil. Evítalo.",
+                  "title": "Opcionales.swift",
+                  "type": "code"
+                },
+                {
+                  "body": "El operador ! es una bomba de tiempo. Úsalo solo cuando sea imposible que sea nil (y aun así, prefiere guard let).",
+                  "type": "warning"
+                },
+                {
+                  "source": "let apodo: String? = nil\nlet visible = apodo ?? \"Anónimo\"",
+                  "type": "code"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "El operador ?? desenvuelve y entrega el valor por defecto cuando es nil. El resultado ya no es opcional.",
+                  "options": [
+                    "nil",
+                    "\"Anónimo\"",
+                    "Error de compilación",
+                    "Optional(\"Anónimo\")"
+                  ],
+                  "question": "¿Qué valor tiene visible?",
+                  "type": "quiz"
+                },
+                {
+                  "distractors": [
+                    "if",
+                    "unless",
+                    "when"
+                  ],
+                  "prompt": "Desenvuelve de forma segura con salida temprana.",
+                  "template": "func mostrar(edad: Int?) {\n    [[guard]] let edad = edad [[else]] { return }\n    print(edad)\n}",
+                  "type": "fill"
+                }
+              ],
+              "id": "opcionales",
+              "title": "Opcionales: la caja que puede estar vacía"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Swift tiene if, switch, for-in, while y repeat-while. Destacan dos cosas: no necesitas paréntesis en las condiciones y el switch es exhaustivo y muy potente (rangos, tuplas, patrones).",
+                  "type": "text"
+                },
+                {
+                  "source": "let nota = 85\n\nif nota >= 90 { print(\"Excelente\") }\nelse if nota >= 60 { print(\"Aprobado\") }\nelse { print(\"Reprobado\") }\n\nswitch nota {\ncase 90...100: print(\"A\")\ncase 80..<90:  print(\"B\")\ndefault:       print(\"otra\")      // obligatorio si no cubres todo\n}\n\nfor i in 1...3 { print(i) }              // 1 2 3\nfor (indice, fruta) in [\"🍎\", \"🍌\"].enumerated() { print(indice, fruta) }\n\nvar n = 0\nwhile n < 3 { n += 1 }",
+                  "title": "Flujo.swift",
+                  "type": "code"
+                },
+                {
+                  "isCode": true,
+                  "lines": [
+                    "func clasificar(edad: Int) -> String {",
+                    "    switch edad {",
+                    "    case 0..<13: return \"niño\"",
+                    "    case 13..<18: return \"adolescente\"",
+                    "    default: return \"adulto\"",
+                    "    }",
+                    "}"
+                  ],
+                  "prompt": "Ordena las líneas para formar la función completa.",
+                  "type": "order"
+                },
+                {
+                  "source": "let x = 7\nswitch x {\ncase 1...5: print(\"bajo\")\ncase 6...10: print(\"medio\")\n}",
+                  "type": "code"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "En Swift un switch debe cubrir todos los casos posibles. Con un Int hace falta default. Y no existe el fall-through accidental: no necesitas break.",
+                  "options": [
+                    "Falta el break en cada case",
+                    "No es exhaustivo: falta default",
+                    "No se pueden usar rangos",
+                    "Las cadenas no se pueden usar en switch"
+                  ],
+                  "question": "¿Por qué este switch NO compila?",
+                  "type": "quiz"
+                }
+              ],
+              "id": "flujo",
+              "title": "Control de flujo: if, switch, for, while"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Las funciones usan func, tienen etiquetas de argumento (se leen como una frase) y pueden tener valores por defecto. Los closures son funciones anónimas que puedes guardar y pasar como valores.",
+                  "type": "text"
+                },
+                {
+                  "source": "func saludar(a persona: String, con saludo: String = \"Hola\") -> String {\n    \"\\(saludo), \\(persona)!\"          // return implícito si es una sola expresión\n}\nsaludar(a: \"Ana\")                     // \"Hola, Ana!\"\nsaludar(a: \"Luis\", con: \"Qué tal\")\n\n// Closure guardado en una constante\nlet doble = { (n: Int) -> Int in n * 2 }\ndoble(4)                              // 8\n\n// Closure final (trailing closure) + atajos\nlet numeros = [1, 2, 3, 4, 5, 6]\nlet pares = numeros.filter { $0 % 2 == 0 }    // [2, 4, 6]",
+                  "title": "Funciones.swift",
+                  "type": "code"
+                },
+                {
+                  "source": "let doble = { (n: Int) in n * 2 }\nprint(doble(4))",
+                  "type": "code"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "El closure multiplica por 2 el argumento recibido: 4 * 2 = 8.",
+                  "options": [
+                    "4",
+                    "8",
+                    "\"doble\"",
+                    "No compila"
+                  ],
+                  "question": "¿Qué imprime?",
+                  "type": "quiz"
+                },
+                {
+                  "distractors": [
+                    "map",
+                    "reduce",
+                    "sort"
+                  ],
+                  "prompt": "Filtra los números pares con un trailing closure.",
+                  "template": "let pares = [1, 2, 3, 4].[[filter]] { $0 % 2 == 0 }",
+                  "type": "fill"
+                },
+                {
+                  "body": "Un closure que se ejecuta después (escapa de la función) se marca @escaping. Y si captura self en una clase, cuidado con los ciclos de retención. Lo veremos en ARC.",
+                  "type": "tip"
+                }
+              ],
+              "id": "funciones",
+              "title": "Funciones y closures"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Array → lista ordenada.\nDictionary → pares clave: valor.\nSet → elementos únicos, sin orden.\n\nY la joya: map, filter, reduce, compactMap, sorted. Programación funcional sin esfuerzo.",
+                  "type": "text"
+                },
+                {
+                  "source": "var frutas = [\"🍎\", \"🍌\", \"🍇\"]\nfrutas.append(\"🍓\")\nlet primera = frutas[0]\n\nvar edades = [\"Ana\": 30, \"Luis\": 25]\nedades[\"Eva\"] = 22\nlet ana = edades[\"Ana\"]               // Int? (puede no existir)\n\nlet unicos: Set = [1, 2, 2, 3]        // {1, 2, 3}\n\nlet cuadrados = [1, 2, 3].map { $0 * $0 }              // [1, 4, 9]\nlet suma = [1, 2, 3].reduce(0, +)                      // 6\nlet validos = [\"1\", \"x\", \"3\"].compactMap { Int($0) }   // [1, 3]",
+                  "title": "Colecciones.swift",
+                  "type": "code"
+                },
+                {
+                  "pairs": [
+                    {
+                      "left": "map",
+                      "right": "Transforma cada elemento"
+                    },
+                    {
+                      "left": "filter",
+                      "right": "Se queda con los que cumplen una condición"
+                    },
+                    {
+                      "left": "reduce",
+                      "right": "Combina todo en un solo valor"
+                    },
+                    {
+                      "left": "compactMap",
+                      "right": "Transforma y descarta los nil"
+                    },
+                    {
+                      "left": "sorted",
+                      "right": "Devuelve una copia ordenada"
+                    }
+                  ],
+                  "prompt": "Relaciona cada función con lo que hace.",
+                  "type": "match"
+                },
+                {
+                  "answerIndex": 2,
+                  "explanation": "Acceder a un Dictionary devuelve un opcional: nil si la clave no existe. Por eso se combina con if let o ??.",
+                  "options": [
+                    "Crash",
+                    "0",
+                    "nil",
+                    "Un string vacío"
+                  ],
+                  "question": "¿Qué devuelve edades[\"Zoe\"] si \"Zoe\" no existe?",
+                  "type": "quiz"
+                }
+              ],
+              "id": "colecciones",
+              "title": "Colecciones: Array, Dictionary, Set"
+            }
+          ],
+          "level": "Básico",
+          "summary": "Variables, tipos, opcionales, control de flujo, funciones, closures y colecciones.",
+          "title": "Isla Fundamentos"
+        },
+        {
+          "accentHex": "#6DCEE0",
+          "emoji": "🏔️",
+          "id": "tipos",
+          "lessons": [
+            {
+              "blocks": [
+                {
+                  "body": "Esta es la decisión de diseño más importante en Swift:\n\nstruct → tipo por valor: al asignar o pasar se hace una copia independiente.\nclass → tipo por referencia: varias variables apuntan al mismo objeto. Soporta herencia y deinit.\n\nExperimenta tú mismo:",
+                  "type": "text"
+                },
+                {
+                  "name": "copy",
+                  "type": "widget"
+                },
+                {
+                  "source": "struct Punto { var x: Int; var y: Int }\nfinal class Jugador {\n    var nombre: String\n    init(nombre: String) { self.nombre = nombre }\n}\n\nvar p1 = Punto(x: 1, y: 2)\nvar p2 = p1          // copia\np2.x = 99            // p1.x sigue siendo 1\n\nlet j1 = Jugador(nombre: \"Ana\")\nlet j2 = j1          // misma referencia\nj2.nombre = \"Luis\"   // j1.nombre también es \"Luis\"",
+                  "title": "ValorVsReferencia.swift",
+                  "type": "code"
+                },
+                {
+                  "body": "Apple recomienda: empieza con struct. Usa class cuando necesites identidad compartida, herencia, interoperar con Objective-C/UIKit o tener deinit.",
+                  "type": "tip"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Son datos sin identidad compartida: un struct (idealmente Codable y Equatable) es lo más seguro, rápido y testeable.",
+                  "options": [
+                    "class, porque es más potente",
+                    "struct, es un dato simple por valor",
+                    "enum",
+                    "Un Dictionary"
+                  ],
+                  "question": "¿Cuál es la mejor opción para modelar un Usuario (id, nombre, email) que viene de una API?",
+                  "type": "quiz"
+                }
+              ],
+              "id": "structclass",
+              "title": "Struct vs Class: valor o referencia"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Los enums de Swift no son simples listas de constantes: cada caso puede cargar datos (valores asociados) y tener métodos. Son perfectos para modelar estados.",
+                  "type": "text"
+                },
+                {
+                  "source": "enum EstadoCarga {\n    case inactivo\n    case cargando\n    case exito(datos: [String])\n    case fallo(mensaje: String)\n}\n\nlet estado: EstadoCarga = .exito(datos: [\"A\", \"B\"])\n\nswitch estado {\ncase .inactivo:            print(\"Nada que hacer\")\ncase .cargando:            print(\"⏳\")\ncase .exito(let datos):    print(\"Recibí \\(datos.count) items\")\ncase .fallo(let mensaje):  print(\"Error: \\(mensaje)\")\n}\n\nenum Direccion: String, CaseIterable {\n    case norte, sur, este, oeste       // rawValue = el nombre\n}\nDireccion.allCases.count               // 4",
+                  "title": "Enums.swift",
+                  "type": "code"
+                },
+                {
+                  "body": "Modelar el estado de una pantalla con un enum (cargando / exito / fallo) elimina combinaciones imposibles como \"cargando Y con error\".",
+                  "type": "tip"
+                },
+                {
+                  "source": "enum Caja { case vacia, llena(Int) }\nlet c: Caja = .llena(2)\nswitch c {\ncase .vacia: print(\"Vacío\")\ncase .llena(let n): print(\"\\(n) elementos\")\n}",
+                  "type": "code"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Se extrae el valor asociado del caso .lleno y se usa en la interpolación.",
+                  "options": [
+                    "\"Vacío\"",
+                    "\"2 elementos\"",
+                    "No compila",
+                    "\"nil\""
+                  ],
+                  "question": "¿Qué imprime?",
+                  "type": "quiz"
+                },
+                {
+                  "distractors": [
+                    "var",
+                    "val",
+                    "in"
+                  ],
+                  "prompt": "Completa el switch para extraer el valor asociado.",
+                  "template": "enum Resultado { case ok(Int), error(String) }\nlet r: Resultado = .ok(5)\nswitch r {\ncase .ok([[let]] n): print(n)\ncase .error(let m): print(m)\n}",
+                  "type": "fill"
+                }
+              ],
+              "id": "enums",
+              "title": "Enums con valores asociados"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Un protocolo define un contrato (propiedades y métodos) sin implementarlo. Cualquier struct, class o enum puede adoptarlo. Con extensiones añades funcionalidad a tipos existentes (incluso a Int o String) y das implementaciones por defecto.\n\nEsto es programación orientada a protocolos, el corazón de Swift y de la inyección de dependencias.",
+                  "type": "text"
+                },
+                {
+                  "source": "protocol Volador {\n    var altitud: Double { get }\n    func despegar()\n}\n\nextension Volador {\n    func despegar() { print(\"Despegando a \\(altitud) m\") }   // implementación por defecto\n}\n\nstruct Pajaro: Volador { var altitud = 10.0 }\nPajaro().despegar()\n\nextension String {\n    var esEmail: Bool { contains(\"@\") && contains(\".\") }\n}\n\"a@b.com\".esEmail     // true",
+                  "title": "Protocolos.swift",
+                  "type": "code"
+                },
+                {
+                  "pairs": [
+                    {
+                      "left": "Equatable",
+                      "right": "Permite comparar con =="
+                    },
+                    {
+                      "left": "Hashable",
+                      "right": "Permite usar el valor en Set o como clave de Dictionary"
+                    },
+                    {
+                      "left": "Codable",
+                      "right": "Convertir a/desde JSON y otros formatos"
+                    },
+                    {
+                      "left": "Identifiable",
+                      "right": "Aporta un id único (listas de SwiftUI)"
+                    },
+                    {
+                      "left": "Comparable",
+                      "right": "Permite ordenar con < y >"
+                    }
+                  ],
+                  "prompt": "Protocolos comunes de la librería estándar:",
+                  "type": "match"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Dependiendo de la abstracción (protocolo) y no del tipo concreto, puedes inyectar un servicio real o falso. Base de la arquitectura limpia.",
+                  "options": [
+                    "Para que el código compile más rápido",
+                    "Para poder sustituir implementaciones (mocks en tests, otra API…)",
+                    "Para evitar usar structs",
+                    "Es solo una convención de estilo"
+                  ],
+                  "question": "¿Para qué sirve programar contra un protocolo en vez de un tipo concreto?",
+                  "type": "quiz"
+                }
+              ],
+              "id": "protocolos",
+              "title": "Protocolos y extensiones"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Los genéricos permiten escribir funciones y tipos reutilizables sin perder seguridad de tipos. Array<Int>, Optional<String> y Result<Success, Failure> son genéricos.",
+                  "type": "text"
+                },
+                {
+                  "source": "func intercambiar<T>(_ a: inout T, _ b: inout T) {\n    let tmp = a; a = b; b = tmp\n}\n\nstruct Pila<Elemento> {\n    private var items: [Elemento] = []\n    mutating func push(_ e: Elemento) { items.append(e) }\n    mutating func pop() -> Elemento? { items.popLast() }\n}\n\nvar p = Pila<Int>()\np.push(1); p.push(2)\np.pop()                    // Optional(2)\n\n// Restricciones con where / protocolos\nfunc mayor<T: Comparable>(_ a: T, _ b: T) -> T { a > b ? a : b }",
+                  "title": "Genericos.swift",
+                  "type": "code"
+                },
+                {
+                  "distractors": [
+                    "(T)",
+                    "[T]",
+                    "<Any>"
+                  ],
+                  "prompt": "Declara una función genérica que reciba y devuelva el mismo tipo.",
+                  "template": "func repetir[[<T>]](_ x: T) -> T { x }",
+                  "type": "fill"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Es una restricción de tipo: solo se aceptan tipos que cumplan Comparable.",
+                  "options": [
+                    "Obliga a que T sea un Int",
+                    "Restringe T a tipos que se puedan comparar con < y >",
+                    "Hace que T sea opcional",
+                    "Convierte T en clase"
+                  ],
+                  "question": "¿Qué hace T: Comparable en func mayor<T: Comparable>?",
+                  "type": "quiz"
+                }
+              ],
+              "id": "genericos",
+              "title": "Genéricos: código que sirve para cualquier tipo"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "En Swift los errores son valores que adoptan el protocolo Error (casi siempre un enum). Una función que puede fallar se marca con throws y se llama con try.",
+                  "type": "text"
+                },
+                {
+                  "source": "enum ErrorLogin: Error {\n    case passwordCorta\n    case usuarioNoExiste(String)\n}\n\nfunc login(user: String, pass: String) throws -> String {\n    guard pass.count >= 6 else { throw ErrorLogin.passwordCorta }\n    return \"token-\\(user)\"\n}\n\ndo {\n    let token = try login(user: \"ana\", pass: \"123\")\n    print(token)\n} catch ErrorLogin.passwordCorta {\n    print(\"Contraseña muy corta\")\n} catch {\n    print(\"Otro error: \\(error)\")\n}\n\nlet t1 = try? login(user: \"a\", pass: \"123456\")   // String? (nil si falla)\nlet r  = Result { try login(user: \"a\", pass: \"1\") } // Result<String, Error>",
+                  "title": "Errores.swift",
+                  "type": "code"
+                },
+                {
+                  "isCode": true,
+                  "lines": [
+                    "do {",
+                    "    let datos = try cargar()",
+                    "    print(datos)",
+                    "} catch {",
+                    "    print(\"Falló: \\(error)\")",
+                    "}"
+                  ],
+                  "prompt": "Ordena el bloque do-catch.",
+                  "type": "order"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "try? convierte el error en nil: el resultado es un opcional.",
+                  "options": [
+                    "String",
+                    "String?",
+                    "Result<String, Error>",
+                    "Void"
+                  ],
+                  "question": "¿Qué tipo tiene try? cargar() si cargar() devuelve String?",
+                  "type": "quiz"
+                }
+              ],
+              "id": "errores",
+              "title": "Manejo de errores: throws, try, catch, Result"
+            }
+          ],
+          "level": "Intermedio",
+          "summary": "Structs vs clases, enums con superpoderes, protocolos, extensiones, genéricos y manejo de errores.",
+          "title": "Valle de los Tipos"
+        },
+        {
+          "accentHex": "#A6A9EE",
+          "emoji": "🌲",
+          "id": "avanzado",
+          "lessons": [
+            {
+              "blocks": [
+                {
+                  "body": "Swift usa ARC (Automatic Reference Counting): cada objeto de una class lleva un contador de referencias fuertes. Cuando llega a 0, el objeto se libera y se llama a deinit. Las referencias weak y unowned no suman al contador.",
+                  "type": "text"
+                },
+                {
+                  "name": "arc",
+                  "type": "widget"
+                },
+                {
+                  "source": "class Perfil {\n    var nombre: String\n    var dueno: Usuario?                  // fuerte\n    init(nombre: String) { self.nombre = nombre }\n    deinit { print(\"Perfil liberado\") }\n}\nclass Usuario {\n    var perfil: Perfil?                  // fuerte\n    weak var delegado: Delegado?         // ✅ weak rompe ciclos\n}\n\n// Ciclo con closures: captura [weak self]\nclass VM {\n    var onCambio: (() -> Void)?\n    func configurar() {\n        onCambio = { [weak self] in\n            guard let self else { return }\n            self.refrescar()\n        }\n    }\n    func refrescar() {}\n}",
+                  "title": "ARC.swift",
+                  "type": "code"
+                },
+                {
+                  "body": "Un ciclo de retención (A → B → A, ambos strong) nunca llega a 0 y provoca una fuga de memoria. Se arregla haciendo una de las referencias weak o unowned.",
+                  "type": "warning"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Si el objeto guarda el closure y el closure captura al objeto, hay ciclo. [weak self] lo rompe.",
+                  "options": [
+                    "Siempre [strong self]",
+                    "Usar [weak self] para evitar ciclos de retención",
+                    "Nunca capturar self",
+                    "Usar static"
+                  ],
+                  "question": "¿Cuál es la regla para capturar self en un closure que guarda un objeto?",
+                  "type": "quiz"
+                },
+                {
+                  "distractors": [
+                    "strong",
+                    "lazy",
+                    "static"
+                  ],
+                  "prompt": "Rompe el ciclo con la palabra clave correcta.",
+                  "template": "class Hijo {\n    [[weak]] var padre: Padre?\n}",
+                  "type": "fill"
+                }
+              ],
+              "id": "arc",
+              "title": "ARC: cómo Swift administra la memoria"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Codable (= Encodable + Decodable) convierte tus tipos en JSON y viceversa casi sin código. Si los nombres de las claves difieren, usa CodingKeys.",
+                  "type": "text"
+                },
+                {
+                  "source": "struct Usuario: Codable, Identifiable {\n    let id: Int\n    let nombre: String\n    let correo: String\n    let fechaAlta: Date\n\n    enum CodingKeys: String, CodingKey {\n        case id, nombre\n        case correo = \"email\"            // el JSON usa \"email\"\n        case fechaAlta = \"created_at\"\n    }\n}\n\nlet decoder = JSONDecoder()\ndecoder.dateDecodingStrategy = .iso8601\nlet usuario = try decoder.decode(Usuario.self, from: data)\n\nlet json = try JSONEncoder().encode(usuario)",
+                  "title": "Usuario.swift",
+                  "type": "code"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "CodingKeys mapea el nombre de la propiedad con la clave del JSON.",
+                  "options": [
+                    "@JSONKey",
+                    "CodingKeys con un rawValue",
+                    "Renombrar la propiedad a first_name sí o sí",
+                    "No es posible"
+                  ],
+                  "question": "El JSON trae \"first_name\" pero tu propiedad se llama nombre. ¿Qué usas?",
+                  "type": "quiz"
+                },
+                {
+                  "distractors": [
+                    "Decoding",
+                    "JSON",
+                    "Serializable"
+                  ],
+                  "prompt": "Haz que el struct se pueda decodificar desde JSON.",
+                  "template": "struct Producto: [[Codable]] {\n    let nombre: String\n    let precio: Double\n}",
+                  "type": "fill"
+                }
+              ],
+              "id": "codable",
+              "title": "Codable: JSON sin dolor"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "async/await permite escribir código asíncrono que se lee como secuencial, sin pirámides de callbacks. Con async let o TaskGroup ejecutas tareas en paralelo. Compara los dos modos:",
+                  "type": "text"
+                },
+                {
+                  "name": "async",
+                  "type": "widget"
+                },
+                {
+                  "source": "func cargarPerfil() async throws -> Perfil { try await api.perfil() }\n\n// Secuencial: espera una y luego la otra\nlet perfil = try await cargarPerfil()\nlet fotos  = try await cargarFotos()\n\n// Paralelo: ambas arrancan a la vez\nasync let p = cargarPerfil()\nasync let f = cargarFotos()\nlet (perfil2, fotos2) = try await (p, f)\n\n// Desde código síncrono (por ejemplo, un botón)\nTask {\n    do { try await recargar() }\n    catch { print(error) }\n}",
+                  "title": "Async.swift",
+                  "type": "code"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "async let lanza trabajo hijo concurrente; todo se espera con un único await.",
+                  "options": [
+                    "Cuando una tarea depende del resultado de la anterior",
+                    "Cuando hay tareas independientes que pueden correr en paralelo",
+                    "Para evitar usar await",
+                    "Solo en tests"
+                  ],
+                  "question": "¿Cuándo usar async let?",
+                  "type": "quiz"
+                },
+                {
+                  "distractors": [
+                    "async",
+                    "try",
+                    "defer"
+                  ],
+                  "prompt": "Llama a la función asíncrona.",
+                  "template": "func traer() async -> Int { 42 }\nlet n = [[await]] traer()",
+                  "type": "fill"
+                }
+              ],
+              "id": "async",
+              "title": "Concurrencia moderna: async/await"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Un actor es como una clase cuyo estado mutable está protegido: solo un hilo a la vez puede tocarlo. El compilador te obliga a usar await para acceder desde fuera. @MainActor garantiza ejecución en el hilo principal (ideal para UI).",
+                  "type": "text"
+                },
+                {
+                  "source": "actor Banco {\n    private var saldo = 0\n    func depositar(_ n: Int) { saldo += n }\n    func consultar() -> Int { saldo }\n}\n\nlet banco = Banco()\nawait banco.depositar(100)          // acceso aislado → await\nprint(await banco.consultar())\n\n@MainActor\nfinal class PantallaVM: ObservableObject {\n    @Published var titulo = \"\"\n    func actualizar() async {\n        let nuevo = await servicio.titulo()    // trabajo en segundo plano\n        titulo = nuevo                          // ya estamos en el hilo principal\n    }\n}",
+                  "title": "Actors.swift",
+                  "type": "code"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Toda actualización de la UI debe hacerse en el main thread; @MainActor lo garantiza en compilación.",
+                  "options": [
+                    "Para acelerar un cálculo",
+                    "Para asegurar que el código corra en el hilo principal",
+                    "Para crear un hilo nuevo",
+                    "Para cachear datos"
+                  ],
+                  "question": "¿Para qué sirve @MainActor?",
+                  "type": "quiz"
+                },
+                {
+                  "pairs": [
+                    {
+                      "left": "Task",
+                      "right": "Unidad de trabajo asíncrono"
+                    },
+                    {
+                      "left": "actor",
+                      "right": "Estado mutable aislado y seguro"
+                    },
+                    {
+                      "left": "Sendable",
+                      "right": "Tipo seguro para cruzar hilos"
+                    },
+                    {
+                      "left": "TaskGroup",
+                      "right": "Muchas tareas hijas en paralelo"
+                    }
+                  ],
+                  "prompt": "Concepto de concurrencia → idea",
+                  "type": "match"
+                }
+              ],
+              "id": "actors",
+              "title": "Actors y MainActor: adiós data races"
+            },
+            {
+              "blocks": [
+                {
+                  "body": "Combine es el framework reactivo de Apple: un Publisher emite valores en el tiempo y un Subscriber (sink, assign) reacciona. Con operadores transformas el flujo. Hoy conviven con AsyncSequence.",
+                  "type": "text"
+                },
+                {
+                  "source": "import Combine\n\nfinal class BuscadorVM: ObservableObject {\n    @Published var texto = \"\"\n    @Published private(set) var resultados: [String] = []\n    private var bag = Set<AnyCancellable>()\n\n    init() {\n        $texto\n            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)\n            .removeDuplicates()\n            .filter { $0.count >= 3 }\n            .sink { [weak self] q in self?.buscar(q) }\n            .store(in: &bag)\n    }\n    func buscar(_ q: String) { /* ... */ }\n}",
+                  "title": "BuscadorVM.swift",
+                  "type": "code"
+                },
+                {
+                  "pairs": [
+                    {
+                      "left": "debounce",
+                      "right": "Espera una pausa antes de emitir"
+                    },
+                    {
+                      "left": "removeDuplicates",
+                      "right": "Ignora valores repetidos consecutivos"
+                    },
+                    {
+                      "left": "map",
+                      "right": "Transforma cada valor emitido"
+                    },
+                    {
+                      "left": "sink",
+                      "right": "Se suscribe y recibe los valores"
+                    }
+                  ],
+                  "prompt": "Operador → efecto",
+                  "type": "match"
+                },
+                {
+                  "answerIndex": 1,
+                  "explanation": "Cuando el AnyCancellable se destruye, la suscripción termina. Guardarlo mantiene viva la escucha.",
+                  "options": [
+                    "Es obligatorio para compilar",
+                    "Si se libera, la suscripción se cancela",
+                    "Para acelerar el publisher",
+                    "Para evitar usar weak"
+                  ],
+                  "question": "¿Por qué se guarda el AnyCancellable (store(in:))?",
+                  "type": "quiz"
+                }
+              ],
+              "id": "combine",
+              "title": "Combine y programación reactiva"
+            },
+            {
+              "id": "wrappers",
+              "title": "Property wrappers y macros",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Un property wrapper encapsula la lógica de lectura/escritura de una propiedad y la reutiliza con @Nombre. Es la magia detrás de @State, @Published o @AppStorage. Las macros (Swift 5.9+) generan código en compilación, como @Observable o #Preview."
+                },
+                {
+                  "type": "code",
+                  "source": "@propertyWrapper\nstruct Limitado {\n    private var valor = 0\n    let rango: ClosedRange<Int>\n    var wrappedValue: Int {\n        get { valor }\n        set { valor = min(max(newValue, rango.lowerBound), rango.upperBound) }\n    }\n    init(wrappedValue: Int, _ rango: ClosedRange<Int>) {\n        self.rango = rango\n        self.valor = min(max(wrappedValue, rango.lowerBound), rango.upperBound)\n    }\n}\n\nstruct Personaje {\n    @Limitado(0...100) var vida = 100\n}\nvar p = Personaje()\np.vida = 500          // se queda en 100\np.vida = -20          // se queda en 0",
+                  "title": "Limitado.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué valor tiene p.vida tras p.vida = 500?",
+                  "options": [
+                    "500",
+                    "100",
+                    "0",
+                    "Crash"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "El setter del wrapper \"recorta\" al rango 0...100."
+                },
+                {
+                  "type": "match",
+                  "prompt": "Wrapper → para qué sirve",
+                  "pairs": [
+                    {
+                      "left": "@State",
+                      "right": "Estado local de una vista SwiftUI"
+                    },
+                    {
+                      "left": "@Published",
+                      "right": "Notifica cambios en un ObservableObject"
+                    },
+                    {
+                      "left": "@AppStorage",
+                      "right": "Lee/escribe en UserDefaults"
+                    },
+                    {
+                      "left": "@Environment",
+                      "right": "Lee valores del entorno (tema, dismiss…)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "Avanzado",
+          "summary": "ARC y memoria, Codable, async/await, actors, Combine, property wrappers y macros.",
+          "title": "Bosque Avanzado"
+        },
+        {
+          "id": "profundo",
+          "emoji": "🧬",
+          "title": "Swift Profundo",
+          "summary": "Opaque types, protocolos con tipos asociados, KeyPaths, result builders, copy-on-write, concurrencia estructurada y Swift 6.",
+          "level": "Avanzado+",
+          "accentHex": "#EECA4E",
+          "lessons": [
+            {
+              "id": "opaque",
+              "title": "some vs any: tipos opacos y existenciales",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Cuando una función devuelve \"algo que cumple un protocolo\", Swift te ofrece dos opciones con costes muy distintos:\n\nsome Protocolo (opaque): el compilador conoce el tipo concreto (uno solo). Rápido, sin cajas, permite genéricos y associated types.\nany Protocolo (existencial): puede ser cualquier tipo en tiempo de ejecución. Flexible, pero con indirección (caja) y más restricciones.\n\nEn SwiftUI, var body: some View es opaque: por eso el compilador optimiza tanto."
+                },
+                {
+                  "type": "code",
+                  "source": "protocol Forma { func area() -> Double }\nstruct Circulo: Forma { var r: Double; func area() -> Double { .pi * r * r } }\nstruct Cuadrado: Forma { var l: Double; func area() -> Double { l * l } }\n\n// some: SIEMPRE el mismo tipo concreto\nfunc formaFavorita() -> some Forma { Circulo(r: 2) }\n\n// any: puede variar → colección heterogénea\nlet formas: [any Forma] = [Circulo(r: 1), Cuadrado(l: 3)]\n\n// ❌ Con 'some' no puedes devolver tipos distintos según una condición\n// func f(_ c: Bool) -> some Forma { c ? Circulo(r: 1) : Cuadrado(l: 1) }",
+                  "title": "Opaque.swift"
+                },
+                {
+                  "type": "compare",
+                  "prompt": "Necesitas una lista con círculos y cuadrados mezclados. ¿Qué tipo de colección es correcta?",
+                  "left": "let formas: [some Forma] = [Circulo(r: 1), Cuadrado(l: 3)]",
+                  "right": "let formas: [any Forma] = [Circulo(r: 1), Cuadrado(l: 3)]",
+                  "answer": "right",
+                  "explanation": "some fija UN tipo concreto; para mezclar tipos diferentes necesitas un existencial any."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Por qué var body: some View es mejor que var body: any View para el rendimiento?",
+                  "options": [
+                    "Es solo estilo",
+                    "El compilador conoce el tipo concreto y evita cajas y despacho dinámico",
+                    "Porque any no existe en SwiftUI",
+                    "Porque some es más corto"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "El tipo concreto permite optimizar y diffear la jerarquía estáticamente; any añade indirección en tiempo de ejecución."
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Devuelve un tipo opaco que cumpla Forma.",
+                  "template": "func crear() -> [[some]] Forma { Circulo(r: 1) }",
+                  "distractors": [
+                    "any",
+                    "var",
+                    "opaque"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "pat",
+              "title": "Protocolos con associated types",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Un protocolo puede declarar tipos \"huecos\" con associatedtype. Esto lo hace muy potente (ej. Sequence, Collection) pero implica que no puedes usarlo como tipo normal: solo como restricción genérica o con any (con primary associated types)."
+                },
+                {
+                  "type": "code",
+                  "source": "protocol Repositorio<Entidad> {              // primary associated type (Swift 5.7+)\n    associatedtype Entidad\n    func todos() async throws -> [Entidad]\n    func guardar(_ e: Entidad) async throws\n}\n\nstruct RepoUsuarios: Repositorio {\n    func todos() async throws -> [Usuario] { [] }\n    func guardar(_ e: Usuario) async throws {}\n}\n\n// Genérico con restricción\nfunc cargar<R: Repositorio>(_ r: R) async throws -> [R.Entidad] { try await r.todos() }\n\n// Existencial con tipo asociado fijado\nvar repo: any Repositorio<Usuario> = RepoUsuarios()",
+                  "title": "Repositorio.swift"
+                },
+                {
+                  "type": "bug",
+                  "question": "Este código no compila en Swift 5.7+/6. ¿Qué línea tiene el problema?",
+                  "source": "protocol Cache {\n    associatedtype Valor\n    func leer(_ clave: String) -> Valor?\n}\nfinal class Servicio {\n    var caches: [Cache] = []\n    func limpiar() { caches.removeAll() }\n}",
+                  "bugLines": [
+                    6
+                  ],
+                  "explanation": "Un protocolo con associatedtype no puede usarse como tipo \"pelado\". Hay que usar any Cache (y mejor con tipo primario: any Cache) o un genérico."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué ventaja da any Repositorio frente a any Repositorio?",
+                  "options": [
+                    "Ninguna",
+                    "Fija el tipo asociado, así sabes qué devuelve cada método",
+                    "Es más rápido",
+                    "Evita usar async"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Los *primary associated types* permiten restringir el existencial: any Repositorio sabe que todos() devuelve [Usuario]."
+                }
+              ]
+            },
+            {
+              "id": "keypaths",
+              "title": "KeyPaths y dynamicMemberLookup",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Un KeyPath (\\Usuario.nombre) es una referencia a una propiedad como valor. Permite escribir código genérico sobre propiedades: ordenar, agrupar, mapear. @dynamicMemberLookup hace que acceder a miembros inexistentes se resuelva con código (muy usado en @Bindable o wrappers)."
+                },
+                {
+                  "type": "code",
+                  "source": "struct Usuario { let nombre: String; let edad: Int }\nlet usuarios = [Usuario(nombre: \"Ana\", edad: 30), Usuario(nombre: \"Luis\", edad: 25)]\n\n// KeyPath como función (Swift 5.2+)\nlet nombres = usuarios.map(\\.nombre)                  // [\"Ana\", \"Luis\"]\nlet ordenados = usuarios.sorted(by: { $0.edad < $1.edad })\n\n// Helper genérico con KeyPath\nextension Sequence {\n    func ordenados<T: Comparable>(por k: KeyPath<Element, T>) -> [Element] {\n        sorted { $0[keyPath: k] < $1[keyPath: k] }\n    }\n}\nusuarios.ordenados(por: \\.edad)\n\n@dynamicMemberLookup\nstruct Config {\n    private var valores: [String: String]\n    subscript(dynamicMember k: String) -> String? { valores[k] }\n}",
+                  "title": "KeyPaths.swift"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Característica → para qué sirve",
+                  "pairs": [
+                    {
+                      "left": "KeyPath",
+                      "right": "Lectura de propiedad como valor"
+                    },
+                    {
+                      "left": "WritableKeyPath",
+                      "right": "Lectura y escritura sobre un var"
+                    },
+                    {
+                      "left": "ReferenceWritableKeyPath",
+                      "right": "Escritura sobre clases"
+                    },
+                    {
+                      "left": "@dynamicMemberLookup",
+                      "right": "Resolver propiedades dinámicamente"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué hace usuarios.map(\\.nombre)?",
+                  "options": [
+                    "Falla al compilar",
+                    "Devuelve un array con el nombre de cada usuario",
+                    "Ordena por nombre",
+                    "Filtra usuarios sin nombre"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Un KeyPath se puede usar como función (Usuario) -> String."
+                }
+              ]
+            },
+            {
+              "id": "builders",
+              "title": "Result builders: la magia detrás de SwiftUI",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Un @resultBuilder transforma una secuencia de expresiones en un único valor. Así, el bloque de VStack { Text(\"A\"); Text(\"B\") } se convierte en una vista compuesta. Puedes crear tus propios DSLs (HTML, consultas, reglas de validación…)."
+                },
+                {
+                  "type": "code",
+                  "source": "@resultBuilder\nstruct ListaBuilder {\n    static func buildBlock(_ partes: String...) -> [String] { partes }\n    static func buildOptional(_ p: [String]?) -> [String] { p ?? [] }\n    static func buildEither(first: [String]) -> [String] { first }\n    static func buildEither(second: [String]) -> [String] { second }\n}\n\nfunc compra(@ListaBuilder _ contenido: () -> [String]) -> [String] { contenido() }\n\nlet admin = true\nlet lista = compra {\n    \"Pan\"\n    \"Leche\"\n    if admin { \"Café premium\" }\n}\n// [\"Pan\", \"Leche\", \"Café premium\"]",
+                  "title": "ListaBuilder.swift"
+                },
+                {
+                  "type": "order",
+                  "prompt": "Ordena la definición mínima de un result builder.",
+                  "lines": [
+                    "@resultBuilder",
+                    "struct TextoBuilder {",
+                    "    static func buildBlock(_ p: String...) -> String {",
+                    "        p.joined(separator: \" \")",
+                    "    }",
+                    "}"
+                  ],
+                  "isCode": true
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué método define cómo se combinan varias expresiones consecutivas?",
+                  "options": [
+                    "buildBlock",
+                    "buildOptional",
+                    "buildLimitedAvailability",
+                    "init"
+                  ],
+                  "answerIndex": 0,
+                  "explanation": "buildBlock recibe todas las expresiones del cuerpo y devuelve el resultado combinado."
+                }
+              ]
+            },
+            {
+              "id": "cow",
+              "title": "Value semantics, Copy-on-Write y rendimiento",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Los tipos por valor son seguros, pero ¿no son lentos de copiar? Swift usa Copy-on-Write (COW) en las colecciones: asignar es barato (se comparte el buffer) y la copia real ocurre solo al mutar un buffer compartido. Compruébalo:"
+                },
+                {
+                  "type": "widget",
+                  "name": "cow"
+                },
+                {
+                  "type": "code",
+                  "source": "final class Buffer { var datos: [Int] = [] }\n\nstruct MiColeccion {\n    private var buffer = Buffer()\n\n    var datos: [Int] { buffer.datos }\n\n    mutating func agregar(_ n: Int) {\n        // ¿Somos los únicos dueños del buffer?\n        if !isKnownUniquelyReferenced(&buffer) {\n            let nuevo = Buffer(); nuevo.datos = buffer.datos\n            buffer = nuevo                       // copia solo cuando hace falta\n        }\n        buffer.datos.append(n)\n    }\n}",
+                  "title": "COW.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Cuándo copia realmente Swift el buffer de un Array?",
+                  "options": [
+                    "Al hacer var b = a",
+                    "Al mutar b si el buffer es compartido",
+                    "Nunca",
+                    "Siempre que se pasa a una función"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Ese es el truco del COW: lecturas y asignaciones son baratas; la copia se difiere hasta la primera escritura sobre un buffer compartido."
+                },
+                {
+                  "type": "compare",
+                  "prompt": "Vas a añadir 100.000 elementos a un array. ¿Qué versión es mejor?",
+                  "left": "var r: [Int] = []\nfor i in 0..<100_000 { r = r + [i] }   // crea un array nuevo cada vez",
+                  "right": "var r: [Int] = []\nr.reserveCapacity(100_000)\nfor i in 0..<100_000 { r.append(i) }",
+                  "answer": "right",
+                  "explanation": "r + [i] copia todo el array en cada vuelta (O(n²)); append con reserveCapacity muta in situ (O(n))."
+                }
+              ]
+            },
+            {
+              "id": "taskgroup",
+              "title": "Concurrencia estructurada II: TaskGroup, cancelación y AsyncStream",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Con concurrencia estructurada las tareas hijas viven dentro del ámbito de su padre: si el padre se cancela, los hijos también (siempre que cooperen comprobando la cancelación). Usa TaskGroup para un número dinámico de tareas y AsyncStream para convertir callbacks en secuencias asíncronas."
+                },
+                {
+                  "type": "widget",
+                  "name": "taskgroup"
+                },
+                {
+                  "type": "code",
+                  "source": "func descargarTodas(_ urls: [URL]) async throws -> [Data] {\n    try await withThrowingTaskGroup(of: (Int, Data).self) { group in\n        for (i, url) in urls.enumerated() {\n            group.addTask { (i, try await descargar(url)) }\n        }\n        var resultados = [Data?](repeating: nil, count: urls.count)\n        for try await (i, d) in group { resultados[i] = d }      // el padre agrega\n        return resultados.compactMap { $0 }\n    }\n}\n\n// Puente callback → async sequence\nfunc ubicaciones() -> AsyncStream<CLLocation> {\n    AsyncStream { cont in\n        gestor.onUpdate = { cont.yield($0) }\n        cont.onTermination = { _ in gestor.stop() }\n    }\n}\nfor await loc in ubicaciones() { print(loc) }",
+                  "title": "TaskGroup.swift"
+                },
+                {
+                  "type": "bug",
+                  "question": "Este código tiene una carrera de datos. ¿Qué línea es la culpable?",
+                  "source": "func cargarTodo(_ ids: [Int]) async throws -> [Item] {\n    var items: [Item] = []\n    try await withThrowingTaskGroup(of: Void.self) { group in\n        for id in ids {\n            group.addTask { items.append(try await cargar(id)) }\n        }\n        try await group.waitForAll()\n    }\n    return items\n}",
+                  "bugLines": [
+                    5
+                  ],
+                  "explanation": "Varias tareas concurrentes mutan la misma variable items. Cada tarea debe **devolver** su resultado y el padre (único) debe agregarlos con for try await."
+                },
+                {
+                  "type": "quiz",
+                  "question": "Cancelas un Task pero sigue ejecutando trabajo pesado. ¿Qué falta?",
+                  "options": [
+                    "Usar DispatchQueue",
+                    "Comprobar la cancelación (Task.checkCancellation() / Task.isCancelled)",
+                    "Hacer la tarea @MainActor",
+                    "Nada, es un bug del SDK"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "La cancelación en Swift es **cooperativa**: solo marca el flag; el código debe comprobarlo o esperar con APIs que lo hagan."
+                }
+              ]
+            },
+            {
+              "id": "swift6",
+              "title": "Swift 6: concurrencia estricta y Sendable",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Swift 6 convierte los data races en errores de compilación. La pieza clave es Sendable: un tipo es Sendable si es seguro compartirlo entre hilos. Los struct inmutables, los enum, los actor y las clases final con estado inmutable lo son; una clase con var no."
+                },
+                {
+                  "type": "code",
+                  "source": "struct Config: Sendable { let url: URL }              // ✅ valores inmutables\n\nfinal class Ajustes: @unchecked Sendable {            // ⚠️ prometes tú que es seguro\n    private let lock = NSLock()\n    private var valor = 0\n    func inc() { lock.lock(); valor += 1; lock.unlock() }\n}\n\nactor Contador { var n = 0; func inc() { n += 1 } }   // ✅ aislado\n\nfunc lanzar(_ trabajo: @Sendable @escaping () -> Void) {\n    Task { trabajo() }\n}\n\n// Swift 6: typed throws\nfunc parsear(_ s: String) throws(ErrorParseo) -> Int { /* ... */ 0 }",
+                  "title": "Swift6.swift"
+                },
+                {
+                  "type": "sort",
+                  "prompt": "¿Es seguro pasar estos tipos entre hilos (Sendable) o no?",
+                  "buckets": [
+                    "Sendable ✅",
+                    "No Sendable ⚠️"
+                  ],
+                  "items": [
+                    {
+                      "text": "`struct Punto { let x: Int }`",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "`actor Banco { var saldo = 0 }`",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "`enum Estado { case a, b }`",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "`class Cache { var datos: [String] = [] }`",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "`final class Opciones { let url: URL }`",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "Closure normal que captura una `var`",
+                      "bucketIndex": 1
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué significa @unchecked Sendable?",
+                  "options": [
+                    "Que el compilador verifica todo automáticamente",
+                    "Que TÚ garantizas la seguridad entre hilos (p. ej. con locks); el compilador no lo comprueba",
+                    "Que el tipo es un actor",
+                    "Que el tipo no se puede usar en Tasks"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Es una promesa manual: úsala solo cuando protejas el estado con locks u otro mecanismo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ui",
+          "emoji": "🏙️",
+          "title": "Ciudad UI",
+          "summary": "SwiftUI declarativo, manejo de estado, UIKit clásico, navegación y persistencia de datos.",
+          "level": "Intermedio-Avanzado",
+          "accentHex": "#F92672",
+          "lessons": [
+            {
+              "id": "swiftui",
+              "title": "SwiftUI: vistas y modificadores",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "En SwiftUI describes qué quieres ver, no cómo dibujarlo. Una vista es un struct con una propiedad body. Los modificadores (.padding(), .font()…) devuelven una vista nueva y el orden importa."
+                },
+                {
+                  "type": "code",
+                  "source": "import SwiftUI\n\nstruct TarjetaView: View {\n    let titulo: String\n\n    var body: some View {\n        VStack(spacing: 12) {\n            Image(systemName: \"bird.fill\")\n                .font(.largeTitle)\n                .foregroundStyle(.orange)\n            Text(titulo)\n                .font(.headline)\n            Button(\"Tócame\") { print(\"hola\") }\n                .buttonStyle(.borderedProminent)\n        }\n        .padding()\n        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))\n    }\n}\n\n#Preview { TarjetaView(titulo: \"SwiftUI\") }",
+                  "title": "TarjetaView.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué diferencia hay entre .padding().background(.red) y .background(.red).padding()?",
+                  "options": [
+                    "Ninguna",
+                    "En el primero el fondo cubre también el padding; en el segundo, no",
+                    "El segundo no compila",
+                    "El primero no muestra el color"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Cada modificador envuelve a la vista anterior. padding primero → el fondo se aplica a la vista ya con margen."
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Completa el contenedor vertical.",
+                  "template": "struct Vista: View {\n    var body: some View {\n        [[VStack]] {\n            Text(\"Hola\")\n            Text(\"Mundo\")\n        }\n    }\n}",
+                  "distractors": [
+                    "HStack",
+                    "ZStack",
+                    "List"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "estado",
+              "title": "Estado en SwiftUI: la UI es función del estado",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "En SwiftUI la UI es una función del estado: cuando el estado cambia, SwiftUI vuelve a evaluar el body. Prueba qué pasa con una variable normal vs @State:"
+                },
+                {
+                  "type": "widget",
+                  "name": "swiftuiState"
+                },
+                {
+                  "type": "code",
+                  "source": "struct ContadorView: View {\n    @State private var cuenta = 0                 // estado local (struct/valor)\n    var body: some View {\n        VStack {\n            Text(\"Cuenta: \\(cuenta)\")\n            Button(\"+1\") { cuenta += 1 }\n            Hijo(valor: $cuenta)                  // $ = Binding (conexión bidireccional)\n        }\n    }\n}\nstruct Hijo: View {\n    @Binding var valor: Int\n    var body: some View { Button(\"Reset\") { valor = 0 } }\n}\n\n// iOS 17+: modelo observable compartido\n@Observable final class Carrito { var items: [String] = [] }\nstruct Tienda: View {\n    @State private var carrito = Carrito()        // dueño\n    var body: some View { Text(\"\\(carrito.items.count)\") }\n}",
+                  "title": "Estado.swift"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Wrapper → cuándo usarlo",
+                  "pairs": [
+                    {
+                      "left": "@State",
+                      "right": "Estado simple propiedad de ESTA vista"
+                    },
+                    {
+                      "left": "@Binding",
+                      "right": "Leer/escribir un estado que pertenece al padre"
+                    },
+                    {
+                      "left": "@Observable",
+                      "right": "Modelo de referencia que notifica solo lo que la vista lee (iOS 17+)"
+                    },
+                    {
+                      "left": "@Environment",
+                      "right": "Dato compartido en un árbol de vistas"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué hace el $ en $cuenta?",
+                  "options": [
+                    "Convierte a String",
+                    "Crea un Binding (acceso de lectura/escritura al estado)",
+                    "Marca la variable como privada",
+                    "Es interpolación"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "$cuenta es el *projected value* de @State: un Binding."
+                }
+              ]
+            },
+            {
+              "id": "uikit",
+              "title": "UIKit esencial: el ciclo de vida del ViewController",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "UIKit sigue siendo la base de millones de apps y de arquitecturas como MVC o VIPER. Un UIViewController maneja una pantalla y tiene un ciclo de vida que debes conocer."
+                },
+                {
+                  "type": "order",
+                  "prompt": "Ordena el ciclo de vida de un UIViewController, desde que se crea hasta que desaparece.",
+                  "lines": [
+                    "init",
+                    "loadView()",
+                    "viewDidLoad()",
+                    "viewWillAppear(_:)",
+                    "viewDidAppear(_:)",
+                    "viewWillDisappear(_:)",
+                    "viewDidDisappear(_:)"
+                  ],
+                  "isCode": true
+                },
+                {
+                  "type": "code",
+                  "source": "final class PerfilViewController: UIViewController {\n    private let titulo = UILabel()\n\n    override func viewDidLoad() {\n        super.viewDidLoad()                 // 1 sola vez: configura la UI\n        view.backgroundColor = .systemBackground\n        titulo.translatesAutoresizingMaskIntoConstraints = false\n        view.addSubview(titulo)\n        NSLayoutConstraint.activate([\n            titulo.centerXAnchor.constraint(equalTo: view.centerXAnchor),\n            titulo.centerYAnchor.constraint(equalTo: view.centerYAnchor)\n        ])\n    }\n    override func viewWillAppear(_ animated: Bool) {\n        super.viewWillAppear(animated)      // cada vez que aparece: refresca datos\n    }\n}",
+                  "title": "PerfilViewController.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Dónde conviene crear y configurar las subvistas una sola vez?",
+                  "options": [
+                    "viewDidAppear",
+                    "viewDidLoad",
+                    "deinit",
+                    "viewWillDisappear"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "viewDidLoad se llama una vez, cuando la vista está cargada en memoria."
+                }
+              ]
+            },
+            {
+              "id": "navegacion",
+              "title": "Listas y navegación",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Con List muestras colecciones (como un UITableView), y con NavigationStack + NavigationLink navegas entre pantallas. Los elementos deben ser Identifiable."
+                },
+                {
+                  "type": "code",
+                  "source": "struct Pais: Identifiable, Hashable {\n    let id = UUID()\n    let nombre: String\n}\n\nstruct ListaView: View {\n    let paises = [Pais(nombre: \"México\"), Pais(nombre: \"España\")]\n    var body: some View {\n        NavigationStack {\n            List(paises) { pais in\n                NavigationLink(value: pais) { Text(pais.nombre) }\n            }\n            .navigationTitle(\"Países\")\n            .navigationDestination(for: Pais.self) { pais in\n                Text(\"Detalle de \\(pais.nombre)\")\n            }\n        }\n    }\n}",
+                  "title": "ListaView.swift"
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Completa la navegación.",
+                  "template": "[[NavigationStack]] {\n    List(paises) { p in\n        [[NavigationLink]](value: p) { Text(p.nombre) }\n    }\n}",
+                  "distractors": [
+                    "NavigationController",
+                    "TabView",
+                    "Sheet"
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué protocolo necesita un elemento para usarse en List(items) sin id:?",
+                  "options": [
+                    "Codable",
+                    "Identifiable",
+                    "Equatable",
+                    "Sendable"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Identifiable aporta un id estable para que SwiftUI sepa qué fila es cuál."
+                }
+              ]
+            },
+            {
+              "id": "persistencia",
+              "title": "Persistencia: dónde guardar los datos",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Según el tipo de dato elige el almacén correcto. SwiftData (iOS 17+) es la forma moderna de persistir modelos; Core Data sigue siendo muy usado."
+                },
+                {
+                  "type": "match",
+                  "prompt": "Almacén → ideal para",
+                  "pairs": [
+                    {
+                      "left": "UserDefaults",
+                      "right": "Preferencias pequeñas (tema, flags)"
+                    },
+                    {
+                      "left": "Keychain",
+                      "right": "Secretos: tokens y contraseñas"
+                    },
+                    {
+                      "left": "FileManager",
+                      "right": "Archivos y documentos (JSON, imágenes)"
+                    },
+                    {
+                      "left": "SwiftData / Core Data",
+                      "right": "Modelos relacionales y consultas"
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "source": "import SwiftData\n\n@Model\nfinal class Tarea {\n    var titulo: String\n    var hecha: Bool\n    init(titulo: String, hecha: Bool = false) { self.titulo = titulo; self.hecha = hecha }\n}\n\nstruct TareasView: View {\n    @Environment(\\.modelContext) private var contexto\n    @Query(sort: \\Tarea.titulo) private var tareas: [Tarea]\n\n    var body: some View {\n        List(tareas) { t in Text(t.titulo) }\n        Button(\"Añadir\") { contexto.insert(Tarea(titulo: \"Aprender Swift\")) }\n    }\n}",
+                  "title": "SwiftData.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Dónde guardarías un token de sesión?",
+                  "options": [
+                    "UserDefaults",
+                    "En una variable global",
+                    "Keychain",
+                    "En un archivo de texto"
+                  ],
+                  "answerIndex": 2,
+                  "explanation": "UserDefaults no está cifrado. El Keychain está diseñado para secretos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "swiftui-pro",
+          "emoji": "🎨",
+          "title": "SwiftUI Maestro",
+          "summary": "ViewModifiers propios, animaciones, layout, identidad y rendimiento, navegación con router y Observation.",
+          "level": "Avanzado+",
+          "accentHex": "#6DCEE0",
+          "lessons": [
+            {
+              "id": "modifiers",
+              "title": "ViewModifiers y componentes reutilizables",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "En apps reales no repites estilos: creas ViewModifiers y componentes propios (un mini design system). Un modificador encapsula un conjunto de modificadores; una extensión de View lo hace cómodo de usar."
+                },
+                {
+                  "type": "code",
+                  "source": "struct TarjetaStyle: ViewModifier {\n    func body(content: Content) -> some View {\n        content\n            .padding()\n            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))\n            .shadow(radius: 8, y: 4)\n    }\n}\nextension View {\n    func tarjeta() -> some View { modifier(TarjetaStyle()) }\n}\n\n// Componente con @ViewBuilder\nstruct Seccion<Contenido: View>: View {\n    let titulo: String\n    @ViewBuilder var contenido: () -> Contenido\n    var body: some View {\n        VStack(alignment: .leading, spacing: 8) {\n            Text(titulo).font(.headline)\n            contenido()\n        }.tarjeta()\n    }\n}\n\nSeccion(titulo: \"Hola\") { Text(\"Mundo\"); Image(systemName: \"star\") }",
+                  "title": "DesignSystem.swift"
+                },
+                {
+                  "type": "compare",
+                  "prompt": "Quieres aplicar el mismo estilo de tarjeta en 20 pantallas. ¿Qué es mejor?",
+                  "left": "Text(\"Hola\")\n    .padding().background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))\n    .shadow(radius: 8, y: 4)\n// (copiado y pegado en cada pantalla)",
+                  "right": "Text(\"Hola\").tarjeta()\n// ViewModifier reutilizable en un único lugar",
+                  "answer": "right",
+                  "explanation": "Un cambio de diseño se hace en UN sitio. Copiar y pegar estilos es deuda técnica."
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Completa el modificador.",
+                  "template": "struct Resaltado: [[ViewModifier]] {\n    func [[body]](content: Content) -> some View {\n        content.foregroundStyle(.yellow)\n    }\n}",
+                  "distractors": [
+                    "View",
+                    "Style",
+                    "render"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "animaciones",
+              "title": "Animaciones: springs, transiciones y matchedGeometryEffect",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Las animaciones en SwiftUI son declarativas: describes el estado final y SwiftUI interpola. Un .spring se define por su rigidez y amortiguación. Juega con la física:"
+                },
+                {
+                  "type": "widget",
+                  "name": "spring"
+                },
+                {
+                  "type": "code",
+                  "source": "struct LikeButton: View {\n    @State private var liked = false\n    @Namespace private var ns\n\n    var body: some View {\n        VStack {\n            Image(systemName: liked ? \"heart.fill\" : \"heart\")\n                .font(.system(size: 60))\n                .foregroundStyle(liked ? .red : .gray)\n                .scaleEffect(liked ? 1.2 : 1)\n                .animation(.spring(response: 0.4, dampingFraction: 0.5), value: liked)\n                .onTapGesture { liked.toggle() }\n\n            if liked {\n                Text(\"¡Gracias!\")\n                    .transition(.move(edge: .bottom).combined(with: .opacity))\n            }\n        }\n        .animation(.easeInOut, value: liked)\n    }\n}\n// withAnimation { liked.toggle() }  → anima TODOS los cambios dentro del bloque\n// matchedGeometryEffect(id:in:)     → transición \"héroe\" entre dos vistas",
+                  "title": "Like.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Quieres un efecto con rebote al final. ¿Qué dampingFraction eliges?",
+                  "options": [
+                    "1.0",
+                    "0.3 – 0.6",
+                    "2.0",
+                    "No influye"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Menor de 1 = subamortiguado (rebota). 1.0 llega sin rebotar."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué diferencia hay entre .animation(_:value:) y withAnimation?",
+                  "options": [
+                    "Son idénticos",
+                    ".animation(value:) anima los cambios de una vista cuando cambia ese valor; withAnimation anima todo lo que cambie dentro del bloque",
+                    "Solo uno funciona en iOS 17",
+                    "withAnimation es para UIKit"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Scoping distinto: uno vive en la vista, el otro en la mutación de estado."
+                }
+              ]
+            },
+            {
+              "id": "layout",
+              "title": "Layout: GeometryReader, alignment guides y Layout protocol",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "El layout de SwiftUI sigue 3 pasos: el padre propone un tamaño → el hijo elige el suyo → el padre lo coloca. Entender esto evita el 90% de \"¿por qué no se ve como esperaba?\". Para casos especiales hay GeometryReader, alignment guides y el protocolo Layout (iOS 16+)."
+                },
+                {
+                  "type": "code",
+                  "source": "// El padre propone, el hijo decide\nText(\"Hola\")\n    .frame(width: 200)          // propone 200 al Text\n    .background(.blue)          // ← el fondo mide lo que mide el frame (200)\n\n// Layout propio: coloca vistas en círculo\nstruct Radial: Layout {\n    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {\n        proposal.replacingUnspecifiedDimensions()\n    }\n    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {\n        let r = min(b.width, b.height) / 2\n        for (i, v) in subviews.enumerated() {\n            let a = 2 * .pi * Double(i) / Double(subviews.count)\n            v.place(at: CGPoint(x: b.midX + r * cos(a), y: b.midY + r * sin(a)), anchor: .center, proposal: .unspecified)\n        }\n    }\n}",
+                  "title": "Layout.swift"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Herramienta → cuándo usarla",
+                  "pairs": [
+                    {
+                      "left": "GeometryReader",
+                      "right": "Necesitas conocer el tamaño disponible"
+                    },
+                    {
+                      "left": "ViewThatFits",
+                      "right": "Elegir la primera variante que quepa"
+                    },
+                    {
+                      "left": "Layout protocol",
+                      "right": "Layouts totalmente personalizados"
+                    },
+                    {
+                      "left": ".alignmentGuide",
+                      "right": "Alinear vistas de contenedores distintos"
+                    },
+                    {
+                      "left": "LazyVStack",
+                      "right": "Listas largas que cargan bajo demanda"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Quién decide el tamaño final de un Text?",
+                  "options": [
+                    "El padre",
+                    "El propio Text, a partir del tamaño propuesto",
+                    "El GeometryReader siempre",
+                    "El sistema operativo"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "El padre propone, el hijo elige. Por eso Text toma solo el espacio que necesita."
+                }
+              ]
+            },
+            {
+              "id": "rendimiento",
+              "title": "Identidad, diffing y rendimiento",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "SwiftUI decide qué redibujar comparando identidad (¿es la misma vista?) y estado. Reglas de oro: ids estables y únicos, body barato, subvistas pequeñas, listas con Lazy, y nada de trabajo pesado dentro de body."
+                },
+                {
+                  "type": "bug",
+                  "question": "Esta vista se vuelve lentísima con 10.000 elementos. ¿Qué línea es el problema?",
+                  "source": "struct ListaView: View {\n    let items: [Producto]\n    var body: some View {\n        let ordenados = items.sorted { $0.nombre < $1.nombre }\n        List(ordenados) { p in\n            Text(p.nombre)\n        }\n    }\n}",
+                  "bugLines": [
+                    4
+                  ],
+                  "explanation": "Ordenar dentro de body repite el trabajo en CADA redibujado. Ordena una vez (en el ViewModel/Controller o con una propiedad cacheada)."
+                },
+                {
+                  "type": "compare",
+                  "prompt": "¿Qué ForEach es más correcto si los elementos pueden reordenarse o borrarse?",
+                  "left": "ForEach(items.indices, id: \\.self) { i in\n    FilaView(item: items[i])\n}",
+                  "right": "ForEach(items) { item in          // Item: Identifiable con id estable\n    FilaView(item: item)\n}",
+                  "answer": "right",
+                  "explanation": "Usar índices como id rompe la identidad al insertar/borrar (animaciones raras, estado cruzado). Con Identifiable cada fila conserva su identidad."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué herramienta de Xcode te muestra por qué se re-evalúa body?",
+                  "options": [
+                    "Self._printChanges() y el instrumento \"SwiftUI\"",
+                    "Solo los logs de consola",
+                    "Xcode Previews",
+                    "TestFlight"
+                  ],
+                  "answerIndex": 0,
+                  "explanation": "let _ = Self._printChanges() dentro de body + el template SwiftUI de Instruments muestran qué cambió."
+                }
+              ]
+            },
+            {
+              "id": "router",
+              "title": "Navegación con Router y NavigationPath",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "En apps grandes la navegación no debe vivir dentro de las vistas. Se centraliza en un Router/Coordinator observable que posee el NavigationPath: es el equivalente SwiftUI del Coordinator de UIKit y encaja perfecto con MMVC (el Controller pide navegar, el Router ejecuta)."
+                },
+                {
+                  "type": "code",
+                  "source": "enum Ruta: Hashable {\n    case detalle(Producto.ID)\n    case ajustes\n}\n\n@Observable\nfinal class Router {\n    var path = NavigationPath()\n    func ir(_ r: Ruta) { path.append(r) }\n    func volver() { path.removeLast() }\n    func raiz() { path = NavigationPath() }\n}\n\nstruct RaizView: View {\n    @State private var router = Router()\n    var body: some View {\n        NavigationStack(path: $router.path) {\n            ListaView()\n                .navigationDestination(for: Ruta.self) { ruta in\n                    switch ruta {\n                    case .detalle(let id): DetalleView(id: id)\n                    case .ajustes: AjustesView()\n                    }\n                }\n        }\n        .environment(router)\n    }\n}\n// En cualquier vista hija: @Environment(Router.self) var router → router.ir(.ajustes)",
+                  "title": "Router.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué ventaja da centralizar la navegación en un Router?",
+                  "options": [
+                    "Menos líneas siempre",
+                    "Permite deep links, testear flujos y desacoplar vistas",
+                    "Evita usar NavigationStack",
+                    "Mejora el rendimiento del GPU"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Con un path en un objeto observable puedes navegar desde código: deep links, notificaciones push, flujos de onboarding, tests…"
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Enlaza la pila de navegación al router.",
+                  "template": "NavigationStack([[path]]: $router.path) {\n    Inicio()\n}",
+                  "distractors": [
+                    "stack",
+                    "items",
+                    "root"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "observation",
+              "title": "Observation (@Observable) vs ObservableObject",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "El macro @Observable (iOS 17+) reemplaza a ObservableObject + @Published. Gran diferencia: SwiftUI sólo se actualiza para las propiedades que la vista realmente lee, no para cualquier cambio del objeto. Menos redibujados y menos boilerplate."
+                },
+                {
+                  "type": "compare",
+                  "prompt": "¿Cuál de estos modelos hace redibujados más precisos?",
+                  "left": "class Perfil: ObservableObject {\n    @Published var nombre = \"\"\n    @Published var edad = 0\n}\n// Cambiar 'edad' re-evalúa TODAS las vistas que observan Perfil",
+                  "right": "@Observable class Perfil {\n    var nombre = \"\"\n    var edad = 0\n}\n// Cambiar 'edad' solo afecta a vistas que leen 'edad'",
+                  "answer": "right",
+                  "explanation": "Observation rastrea los accesos por propiedad dentro de body."
+                },
+                {
+                  "type": "match",
+                  "prompt": "Antes (iOS ≤16) → Ahora (iOS 17+)",
+                  "pairs": [
+                    {
+                      "left": "ObservableObject",
+                      "right": "@Observable"
+                    },
+                    {
+                      "left": "@StateObject",
+                      "right": "@State"
+                    },
+                    {
+                      "left": "@ObservedObject",
+                      "right": "simplemente una propiedad (o @Bindable)"
+                    },
+                    {
+                      "left": "@EnvironmentObject",
+                      "right": "@Environment(Tipo.self)"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "Tienes un @Observable class Ajustes y quieres bindings ($ajustes.tema) en un Toggle. ¿Qué usas?",
+                  "options": [
+                    "@Published",
+                    "@Bindable",
+                    "@StateObject",
+                    "No es posible"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "@Bindable var ajustes: Ajustes te da los $ para crear bindings a las propiedades."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "arquitecturas",
+          "emoji": "🏰",
+          "title": "Torre de Arquitecturas",
+          "summary": "MVC, MVVM, MMVC, MVP, VIPER, Clean Architecture y Redux/TCA con diagramas animados.",
+          "level": "Experto",
+          "accentHex": "#EE7F17",
+          "lessons": [
+            {
+              "id": "porque",
+              "title": "¿Por qué importa la arquitectura?",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Una arquitectura es el mapa que dice dónde vive cada responsabilidad. Sin ella aparece el temido Massive View Controller: una pantalla con 2.000 líneas que pinta, llama a la red, valida y navega.\n\nTodas las arquitecturas de esta torre persiguen lo mismo: separación de responsabilidades, testabilidad y cambios baratos. Se apoyan en SOLID:"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Principio SOLID → idea",
+                  "pairs": [
+                    {
+                      "left": "**S** · Single Responsibility",
+                      "right": "Una clase, una razón para cambiar"
+                    },
+                    {
+                      "left": "**O** · Open/Closed",
+                      "right": "Abierto a extensión, cerrado a modificación"
+                    },
+                    {
+                      "left": "**L** · Liskov",
+                      "right": "Los subtipos deben poder sustituir al tipo base"
+                    },
+                    {
+                      "left": "**I** · Interface Segregation",
+                      "right": "Protocolos pequeños y específicos"
+                    },
+                    {
+                      "left": "**D** · Dependency Inversion",
+                      "right": "Depende de abstracciones, no de concretos"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "Tu ViewController hace la llamada HTTP, parsea JSON, valida formularios y navega. ¿Qué principio rompe principalmente?",
+                  "options": [
+                    "Liskov",
+                    "Single Responsibility",
+                    "Open/Closed",
+                    "Ninguno"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Tiene demasiadas razones para cambiar: red, validación, UI y navegación."
+                },
+                {
+                  "type": "tip",
+                  "body": "No hay una arquitectura \"mejor\": hay la que encaja con tu equipo, tu UI (SwiftUI/UIKit) y la complejidad del negocio. Al final de la torre tienes un asistente para elegir 🧙."
+                }
+              ]
+            },
+            {
+              "id": "mvc",
+              "title": "MVC: el clásico de Apple",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Model-View-Controller es el patrón por defecto de UIKit. El Controller es el intermediario: recibe acciones de la View, actualiza el Model y refresca la View."
+                },
+                {
+                  "type": "architecture",
+                  "diagramID": "mvc"
+                },
+                {
+                  "type": "code",
+                  "source": "// Model\nstruct Tarea { var titulo: String; var hecha: Bool }\n\n// Controller\nfinal class TareasViewController: UIViewController {\n    private var tareas: [Tarea] = []\n    @IBOutlet private var tabla: UITableView!\n\n    override func viewDidLoad() {\n        super.viewDidLoad()\n        tareas = [Tarea(titulo: \"Estudiar MVC\", hecha: false)]\n        tabla.reloadData()\n    }\n    @IBAction private func agregarTapped() {\n        tareas.append(Tarea(titulo: \"Nueva\", hecha: false))\n        tabla.reloadData()\n    }\n}",
+                  "title": "TareasViewController.swift"
+                },
+                {
+                  "type": "warning",
+                  "body": "En la práctica, el Controller termina sabiendo de red, formato, validación y navegación → Massive View Controller. Las siguientes arquitecturas nacen para repartir esa carga."
+                },
+                {
+                  "type": "quiz",
+                  "question": "En MVC de Apple, ¿quién actualiza la View?",
+                  "options": [
+                    "El Model directamente",
+                    "El Controller",
+                    "Otra View",
+                    "El Router"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "La View es pasiva: el Controller la configura y escucha sus eventos."
+                }
+              ]
+            },
+            {
+              "id": "mvvm",
+              "title": "MVVM: el mejor amigo de SwiftUI",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Model-View-ViewModel mueve la lógica de presentación a un ViewModel que no conoce a la View. La View se enlaza (binding) al estado del ViewModel y se redibuja sola. Es la arquitectura natural de SwiftUI."
+                },
+                {
+                  "type": "architecture",
+                  "diagramID": "mvvm"
+                },
+                {
+                  "type": "code",
+                  "source": "// Model\nstruct Tarea: Identifiable { let id = UUID(); var titulo: String }\n\n// ViewModel (sin importar UIKit/SwiftUI)\n@Observable\nfinal class TareasViewModel {\n    private(set) var tareas: [Tarea] = []\n    private(set) var cargando = false\n    private let servicio: TareasServicio\n\n    init(servicio: TareasServicio) { self.servicio = servicio }\n\n    func cargar() async {\n        cargando = true\n        tareas = (try? await servicio.obtener()) ?? []\n        cargando = false\n    }\n}\n\n// View\nstruct TareasView: View {\n    @State var vm: TareasViewModel\n    var body: some View {\n        List(vm.tareas) { Text($0.titulo) }\n            .overlay { if vm.cargando { ProgressView() } }\n            .task { await vm.cargar() }\n    }\n}",
+                  "title": "TareasMVVM.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué NO debe importar un ViewModel bien diseñado?",
+                  "options": [
+                    "Foundation",
+                    "SwiftUI / UIKit",
+                    "Combine",
+                    "Swift Concurrency"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Si el ViewModel importa UI, ya no puedes testearlo sin la capa visual y se mezclan responsabilidades."
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Marca la propiedad que la View observará.",
+                  "template": "final class VM: ObservableObject {\n    [[@Published]] var texto = \"\"\n}",
+                  "distractors": [
+                    "@State",
+                    "@Binding",
+                    "@Environment"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mmvc",
+              "title": "MMVC: Model + ModelView + View + Controller",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "MMVC es una variante de MVVM con un Controller explícito. Divide en cuatro piezas con roles muy claros:\n\nModel: datos puros del dominio (structs).\nModelView: adapta el Model para la pantalla (textos formateados, estado de presentación). No conoce UI.\nView: pinta el ModelView y reporta eventos. Cero lógica.\nController: orquesta: recibe eventos, llama a servicios, actualiza Model/ModelView y decide la navegación.\n\nVentaja: el ModelView queda minúsculo y 100% testeable, y la lógica de orquestación tiene un hogar propio (el Controller) en lugar de inflar el ViewModel."
+                },
+                {
+                  "type": "architecture",
+                  "diagramID": "mmvc"
+                },
+                {
+                  "type": "code",
+                  "source": "Tareas/\n├── Model/\n│   └── Tarea.swift              // struct Tarea\n├── ModelView/\n│   └── TareaItemModelView.swift // texto, icono, estado listo para pintar\n├── View/\n│   └── TareasView.swift         // SwiftUI o UIKit, sin lógica\n└── Controller/\n    └── TareasController.swift   // orquesta servicios + estado",
+                  "title": "Estructura de carpetas"
+                },
+                {
+                  "type": "code",
+                  "source": "// Model: dato puro\nstruct Tarea { let id: UUID; var titulo: String; var hecha: Bool }\n\n// ModelView: lo que la View necesita, ya formateado\nstruct TareaItemModelView: Identifiable {\n    let id: UUID\n    let titulo: String\n    let icono: String\n    init(_ t: Tarea) {\n        id = t.id\n        titulo = t.titulo\n        icono = t.hecha ? \"checkmark.circle.fill\" : \"circle\"\n    }\n}\n\n// Controller: orquesta\n@Observable\nfinal class TareasController {\n    private(set) var items: [TareaItemModelView] = []\n    private var tareas: [Tarea] = []\n    private let repo: TareasRepositorio\n\n    init(repo: TareasRepositorio) { self.repo = repo }\n\n    func viewAparecio() async {\n        tareas = (try? await repo.todas()) ?? []\n        items = tareas.map(TareaItemModelView.init)\n    }\n    func alternar(_ id: UUID) {\n        guard let i = tareas.firstIndex(where: { $0.id == id }) else { return }\n        tareas[i].hecha.toggle()\n        items = tareas.map(TareaItemModelView.init)\n    }\n}\n\n// View: tonta\nstruct TareasView: View {\n    @State var controller: TareasController\n    var body: some View {\n        List(controller.items) { item in\n            Button { controller.alternar(item.id) } label: {\n                Label(item.titulo, systemImage: item.icono)\n            }\n        }\n        .task { await controller.viewAparecio() }\n    }\n}",
+                  "title": "Capas MMVC"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Capa → responsabilidad",
+                  "pairs": [
+                    {
+                      "left": "**Model**",
+                      "right": "Datos de negocio puros"
+                    },
+                    {
+                      "left": "**ModelView**",
+                      "right": "Datos ya preparados para mostrar"
+                    },
+                    {
+                      "left": "**View**",
+                      "right": "Dibuja y reporta eventos"
+                    },
+                    {
+                      "left": "**Controller**",
+                      "right": "Orquesta servicios, estado y navegación"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "En MMVC, el usuario toca \"completar tarea\". ¿Quién decide qué hacer con ese evento?",
+                  "options": [
+                    "La View",
+                    "El ModelView",
+                    "El Controller",
+                    "El Model"
+                  ],
+                  "answerIndex": 2,
+                  "explanation": "La View solo avisa; el Controller orquesta: actualiza el Model, regenera los ModelViews y la View se refresca."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué NO debe tener un ModelView?",
+                  "options": [
+                    "Strings ya formateados",
+                    "Llamadas de red",
+                    "Nombres de iconos",
+                    "Estado de presentación (seleccionado, color)"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Un ModelView es una \"foto\" lista para pintar, sin efectos secundarios ni dependencias de red."
+                }
+              ]
+            },
+            {
+              "id": "mvp",
+              "title": "MVP: el Presenter manda",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Model-View-Presenter hace la View completamente pasiva: se comunica con el Presenter mediante un protocolo. El Presenter ordena a la View qué mostrar (view.mostrar(...)). Es muy fácil de testear con una View falsa."
+                },
+                {
+                  "type": "architecture",
+                  "diagramID": "mvp"
+                },
+                {
+                  "type": "code",
+                  "source": "protocol TareasView: AnyObject {\n    func mostrar(tareas: [String])\n    func mostrarError(_ mensaje: String)\n}\n\nfinal class TareasPresenter {\n    private weak var view: TareasView?          // weak: evita ciclo View↔Presenter\n    private let servicio: TareasServicio\n\n    init(view: TareasView, servicio: TareasServicio) {\n        self.view = view; self.servicio = servicio\n    }\n\n    func viewDidLoad() {\n        Task {\n            do {\n                let tareas = try await servicio.obtener()\n                view?.mostrar(tareas: tareas.map(\\.titulo))\n            } catch {\n                view?.mostrarError(\"No se pudo cargar\")\n            }\n        }\n    }\n}",
+                  "title": "TareasPresenter.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Por qué la referencia del Presenter a la View es weak?",
+                  "options": [
+                    "Para que sea opcional por gusto",
+                    "Para evitar un ciclo de retención View ↔ Presenter",
+                    "Porque las vistas son structs",
+                    "Para poder usar async"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "La View (ViewController) guarda al Presenter; si éste también retuviera fuerte a la View, ninguno se liberaría."
+                }
+              ]
+            },
+            {
+              "id": "viper",
+              "title": "VIPER: arquitectura para equipos grandes",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "VIPER = View · Interactor · Presenter · Entity · Router. Lleva Single Responsibility al extremo: cada módulo (pantalla) tiene 5 piezas, cada una con UNA tarea. Mucho código base, pero máxima separación y testabilidad."
+                },
+                {
+                  "type": "architecture",
+                  "diagramID": "viper"
+                },
+                {
+                  "type": "code",
+                  "source": "Login/\n├── LoginView.swift          // UIViewController: pinta y reenvía eventos\n├── LoginPresenter.swift     // lógica de presentación, decide qué mostrar y a dónde ir\n├── LoginInteractor.swift    // casos de uso: reglas de negocio, red, BD\n├── LoginRouter.swift        // navegación y ensamblado del módulo\n├── LoginEntity.swift        // modelos de datos simples\n└── LoginProtocols.swift     // contratos entre las piezas",
+                  "title": "Un módulo VIPER"
+                },
+                {
+                  "type": "code",
+                  "source": "protocol LoginViewProtocol: AnyObject { func mostrar(error: String) }\nprotocol LoginPresenterProtocol { func loginTapped(user: String, pass: String) }\nprotocol LoginInteractorInput { func autenticar(user: String, pass: String) }\nprotocol LoginInteractorOutput: AnyObject {\n    func autenticacionExitosa(_ u: Usuario)\n    func autenticacionFallida(_ e: Error)\n}\nprotocol LoginRouterProtocol { func irAHome(con usuario: Usuario) }\n\nfinal class LoginPresenter: LoginPresenterProtocol, LoginInteractorOutput {\n    weak var view: LoginViewProtocol?\n    var interactor: LoginInteractorInput!\n    var router: LoginRouterProtocol!\n\n    func loginTapped(user: String, pass: String) {\n        interactor.autenticar(user: user, pass: pass)\n    }\n    func autenticacionExitosa(_ u: Usuario) { router.irAHome(con: u) }\n    func autenticacionFallida(_ e: Error) { view?.mostrar(error: \"Credenciales inválidas\") }\n}",
+                  "title": "LoginProtocols + Presenter"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Pieza VIPER → responsabilidad",
+                  "pairs": [
+                    {
+                      "left": "**View**",
+                      "right": "Pasiva: muestra y reenvía eventos al Presenter"
+                    },
+                    {
+                      "left": "**Interactor**",
+                      "right": "Casos de uso y lógica de negocio"
+                    },
+                    {
+                      "left": "**Presenter**",
+                      "right": "Prepara datos para la View y coordina"
+                    },
+                    {
+                      "left": "**Entity**",
+                      "right": "Modelos de datos"
+                    },
+                    {
+                      "left": "**Router**",
+                      "right": "Navegación y creación de módulos"
+                    }
+                  ]
+                },
+                {
+                  "type": "order",
+                  "prompt": "El usuario toca \"Iniciar sesión\". Ordena el flujo.",
+                  "lines": [
+                    "1. La View avisa al Presenter del tap",
+                    "2. El Presenter pide el caso de uso al Interactor",
+                    "3. El Interactor valida y consulta la red/datos (Entities)",
+                    "4. El Interactor devuelve el resultado al Presenter",
+                    "5. El Presenter manda mostrar error a la View o navegar con el Router"
+                  ],
+                  "isCode": false
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Quién se encarga de navegar a la siguiente pantalla en VIPER?",
+                  "options": [
+                    "La View",
+                    "El Interactor",
+                    "El Router (pedido por el Presenter)",
+                    "La Entity"
+                  ],
+                  "answerIndex": 2,
+                  "explanation": "El Presenter decide *cuándo*, el Router sabe *cómo* (crear el módulo destino y presentarlo)."
+                },
+                {
+                  "type": "warning",
+                  "body": "VIPER añade mucho boilerplate. Úsalo cuando el equipo y la complejidad lo justifiquen; en apps pequeñas es matar moscas a cañonazos 🪰💥."
+                }
+              ]
+            },
+            {
+              "id": "clean",
+              "title": "Clean Architecture: la regla de la dependencia",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Clean Architecture (Uncle Bob) organiza el código en capas concéntricas. La regla de oro: las dependencias apuntan hacia adentro. El Dominio (casos de uso + entidades) no conoce ni la UI ni la base de datos: define protocolos que la capa de Datos implementa."
+                },
+                {
+                  "type": "architecture",
+                  "diagramID": "clean"
+                },
+                {
+                  "type": "code",
+                  "source": "// DOMAIN (puro Swift, sin frameworks)\nstruct Usuario { let id: Int; let nombre: String }\n\nprotocol UsuarioRepositorio {              // contrato definido en Domain\n    func obtener(id: Int) async throws -> Usuario\n}\nstruct ObtenerUsuarioUseCase {\n    let repo: UsuarioRepositorio\n    func ejecutar(id: Int) async throws -> Usuario { try await repo.obtener(id: id) }\n}\n\n// DATA (implementa el contrato)\nstruct UsuarioRepositorioAPI: UsuarioRepositorio {\n    let cliente: APIClient\n    func obtener(id: Int) async throws -> Usuario {\n        let dto: UsuarioDTO = try await cliente.get(\"/users/\\(id)\")\n        return Usuario(id: dto.id, nombre: dto.name)    // DTO → Entity\n    }\n}\n\n// PRESENTATION usa el UseCase (MVVM, MMVC, MVP... lo que quieras)",
+                  "title": "Domain + Data"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Quién define el protocolo UsuarioRepositorio?",
+                  "options": [
+                    "La capa de Datos",
+                    "La capa de Dominio",
+                    "La UI",
+                    "El servidor"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Dependency Inversion: el dominio define lo que NECESITA y Data se adapta implementándolo."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué ventaja principal da la regla de la dependencia?",
+                  "options": [
+                    "El proyecto compila más rápido",
+                    "Puedes cambiar API/BD/UI sin tocar las reglas de negocio",
+                    "No necesitas protocolos",
+                    "Evita usar async"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Lo estable (negocio) no depende de lo volátil (frameworks, red, UI)."
+                }
+              ]
+            },
+            {
+              "id": "tca",
+              "title": "Redux / TCA: flujo unidireccional",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "En arquitecturas tipo Redux y TCA (The Composable Architecture) hay una sola fuente de verdad (State), todo cambio ocurre por Acciones y un Reducer (función pura) calcula el nuevo estado. Los efectos secundarios (red…) se modelan aparte y devuelven nuevas acciones."
+                },
+                {
+                  "type": "architecture",
+                  "diagramID": "tca"
+                },
+                {
+                  "type": "code",
+                  "source": "// Mini-Redux en Swift puro\nstruct ContadorState: Equatable { var valor = 0; var cargando = false }\n\nenum ContadorAction {\n    case sumar, restar\n    case cargarPresionado\n    case cargaTerminada(Int)\n}\n\nfunc reducer(_ s: inout ContadorState, _ a: ContadorAction) -> Effect? {\n    switch a {\n    case .sumar:   s.valor += 1; return nil\n    case .restar:  s.valor -= 1; return nil\n    case .cargarPresionado:\n        s.cargando = true\n        return .run { await .cargaTerminada(try await api.numero()) }   // efecto\n    case .cargaTerminada(let n):\n        s.cargando = false; s.valor = n; return nil\n    }\n}",
+                  "title": "Reducer.swift"
+                },
+                {
+                  "type": "tip",
+                  "body": "Con TCA (librería de Point-Free) obtienes composición de features, pruebas exhaustivas del estado y dependencias inyectables, a cambio de una curva de aprendizaje mayor."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Cómo se modifica el estado en una arquitectura Redux?",
+                  "options": [
+                    "Cualquier vista lo cambia directamente",
+                    "Enviando una acción que procesa el reducer",
+                    "Con variables globales",
+                    "Con el Router"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Flujo unidireccional: View → Action → Reducer → State → View. Predecible y fácil de depurar."
+                }
+              ]
+            },
+            {
+              "id": "elige",
+              "title": "El asistente: ¿qué arquitectura elijo?",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Responde 5 preguntas sobre tu proyecto y el asistente te recomendará un top 3. 🧙 (Es una guía orientativa, no una ley.)"
+                },
+                {
+                  "type": "widget",
+                  "name": "decider"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Arquitectura → mejor encaja con…",
+                  "pairs": [
+                    {
+                      "left": "**MVC**",
+                      "right": "Apps pequeñas / prototipos en UIKit"
+                    },
+                    {
+                      "left": "**MVVM**",
+                      "right": "SwiftUI y la mayoría de apps"
+                    },
+                    {
+                      "left": "**MMVC**",
+                      "right": "Orquestación explícita sin inflar el ViewModel"
+                    },
+                    {
+                      "left": "**VIPER**",
+                      "right": "Equipos grandes, módulos muy aislados"
+                    },
+                    {
+                      "left": "**TCA / Redux**",
+                      "right": "Estado complejo, pruebas exhaustivas"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "Tu app es un MVP sencillo en SwiftUI con 2 desarrolladores. ¿Qué tiene más sentido?",
+                  "options": [
+                    "VIPER completo",
+                    "MVVM (o MMVC) con servicios inyectados",
+                    "Clean con 7 capas",
+                    "Todo en una vista gigante"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Elige la arquitectura mínima que resuelva tu complejidad real. Siempre puedes evolucionar después."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "arq-pro",
+          "emoji": "🏗️",
+          "title": "Arquitectura Pro",
+          "summary": "Coordinators, patrones de diseño, modularización, offline-first, networking profesional, seguridad y observabilidad.",
+          "level": "Experto+",
+          "accentHex": "#D54A36",
+          "lessons": [
+            {
+              "id": "coordinator",
+              "title": "Coordinator: separa la navegación",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "El patrón Coordinator saca la navegación de los ViewControllers. Cada flujo (login, onboarding, compra) tiene su Coordinator que crea pantallas, les inyecta dependencias y decide el siguiente paso. Funciona con MVC, MVVM, MMVC, VIPER (en VIPER el Router cumple un rol parecido)."
+                },
+                {
+                  "type": "architecture",
+                  "diagramID": "coordinator"
+                },
+                {
+                  "type": "code",
+                  "source": "protocol Coordinator: AnyObject {\n    var hijos: [Coordinator] { get set }\n    func iniciar()\n}\n\nfinal class AppCoordinator: Coordinator {\n    var hijos: [Coordinator] = []\n    private let window: UIWindow\n    private let nav = UINavigationController()\n\n    init(window: UIWindow) { self.window = window }\n\n    func iniciar() {\n        window.rootViewController = nav\n        window.makeKeyAndVisible()\n        mostrarLogin()\n    }\n    private func mostrarLogin() {\n        let vc = LoginViewController()\n        vc.onLoginExitoso = { [weak self] in self?.mostrarHome() }   // la pantalla solo avisa\n        nav.setViewControllers([vc], animated: false)\n    }\n    private func mostrarHome() { /* crea otro coordinator hijo… */ }\n}",
+                  "title": "AppCoordinator.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Quién crea el DetalleViewController en el patrón Coordinator?",
+                  "options": [
+                    "La lista",
+                    "El Coordinator",
+                    "El AppDelegate siempre",
+                    "La BD"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "El Coordinator conoce el flujo y ensambla pantallas con sus dependencias."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Por qué el closure onLoginExitoso captura [weak self]?",
+                  "options": [
+                    "Por estilo",
+                    "Para evitar un ciclo de retención Coordinator ↔ ViewController",
+                    "Porque self es opcional",
+                    "Para que corra en otro hilo"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "El Coordinator retiene al VC (nav stack) y el VC retiene el closure: sin weak habría ciclo."
+                }
+              ]
+            },
+            {
+              "id": "patrones",
+              "title": "Patrones de diseño que sí usarás",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Los patrones de diseño son soluciones probadas a problemas recurrentes. En iOS los verás todo el tiempo, aunque no los llames por su nombre:"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Patrón → ejemplo en iOS",
+                  "pairs": [
+                    {
+                      "left": "**Delegate**",
+                      "right": "UITableViewDelegate"
+                    },
+                    {
+                      "left": "**Observer**",
+                      "right": "NotificationCenter, Combine, @Observable"
+                    },
+                    {
+                      "left": "**Factory**",
+                      "right": "Crear ViewControllers/ViewModels con dependencias"
+                    },
+                    {
+                      "left": "**Strategy**",
+                      "right": "Intercambiar algoritmos tras un protocolo (ordenación, pago)"
+                    },
+                    {
+                      "left": "**Adapter**",
+                      "right": "Envolver una librería de terceros con tu propio protocolo"
+                    },
+                    {
+                      "left": "**Decorator**",
+                      "right": "Añadir comportamiento: caché sobre un repositorio"
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "source": "// Strategy\nprotocol EstrategiaDescuento { func aplicar(_ precio: Double) -> Double }\nstruct SinDescuento: EstrategiaDescuento { func aplicar(_ p: Double) -> Double { p } }\nstruct Porcentaje: EstrategiaDescuento {\n    let pct: Double\n    func aplicar(_ p: Double) -> Double { p * (1 - pct / 100) }\n}\nstruct Carrito { var estrategia: EstrategiaDescuento = SinDescuento() }\n\n// Decorator: caché sobre cualquier repositorio\nstruct RepoConCache: UsuarioRepositorio {\n    let base: UsuarioRepositorio\n    let cache: Cache\n    func obtener(id: Int) async throws -> Usuario {\n        if let u = cache[id] { return u }\n        let u = try await base.obtener(id: id)\n        cache[id] = u\n        return u\n    }\n}",
+                  "title": "Patrones.swift"
+                },
+                {
+                  "type": "sort",
+                  "prompt": "Clasifica cada situación con el patrón que la resuelve.",
+                  "buckets": [
+                    "Adapter",
+                    "Strategy",
+                    "Observer"
+                  ],
+                  "items": [
+                    {
+                      "text": "Envolver Alamofire detrás de tu protocolo `ClienteHTTP`",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "Elegir en tiempo de ejecución entre pago con tarjeta, PayPal o Apple Pay",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "Avisar a varias pantallas cuando cambia el usuario logueado",
+                      "bucketIndex": 2
+                    },
+                    {
+                      "text": "Convertir un SDK con API Objective-C en una API Swift propia",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "Cambiar el algoritmo de ordenación según el filtro elegido",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "Suscribirse a `$texto` con Combine",
+                      "bucketIndex": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "Quieres añadir caché a un repositorio sin modificarlo. ¿Qué patrón aplicas?",
+                  "options": [
+                    "Singleton",
+                    "Decorator",
+                    "Observer",
+                    "Builder"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Un Decorator envuelve el original con el mismo protocolo añadiendo comportamiento (Open/Closed)."
+                }
+              ]
+            },
+            {
+              "id": "modular",
+              "title": "Modularización con Swift Package Manager",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Dividir la app en módulos (paquetes SPM locales) mejora los tiempos de compilación, fuerza límites claros y permite que equipos trabajen sin pisarse. La clave es el grafo de dependencias: debe ser un DAG (sin ciclos) y respetar capas.\n\nTu reto: deja el grafo sin violaciones."
+                },
+                {
+                  "type": "widget",
+                  "name": "modules"
+                },
+                {
+                  "type": "code",
+                  "source": "// Packages/Core/Package.swift\n// swift-tools-version: 5.9\nimport PackageDescription\n\nlet package = Package(\n    name: \"Core\",\n    platforms: [.iOS(.v16)],\n    products: [.library(name: \"Core\", targets: [\"Core\"])],\n    targets: [\n        .target(name: \"Core\"),\n        .testTarget(name: \"CoreTests\", dependencies: [\"Core\"])\n    ]\n)\n\n// Packages/FeatureHome/Package.swift  → depende de Core y DesignSystem, NO de otras Features\n// .package(path: \"../Core\"), .package(path: \"../DesignSystem\")",
+                  "title": "Package.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Por qué un Feature no debería depender de otro Feature?",
+                  "options": [
+                    "Por estética",
+                    "Crea acoplamiento y ciclos; la comunicación se hace vía App/Coordinator o protocolos en Core",
+                    "Porque SPM lo prohíbe",
+                    "Porque compila más lento"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Los features deben ser intercambiables y aislados; el módulo App (composition root) los conecta."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué ventaja directa da dividir en módulos?",
+                  "options": [
+                    "Todo compila siempre desde cero",
+                    "Compilación incremental y tests por módulo",
+                    "No hacen falta protocolos",
+                    "Menos código"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Si solo cambia un módulo, solo se recompila ese y los que dependen de él."
+                }
+              ]
+            },
+            {
+              "id": "offline",
+              "title": "Repository y offline-first",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "El Repository decide de dónde salen los datos (red, caché, BD) para que el resto de la app no lo sepa. En apps offline-first la fuente de verdad es la base de datos local; la red solo la sincroniza. Prueba las estrategias:"
+                },
+                {
+                  "type": "widget",
+                  "name": "cache"
+                },
+                {
+                  "type": "code",
+                  "source": "protocol TareasRepositorio {\n    func tareas() -> AsyncStream<[Tarea]>      // la UI observa la BD\n    func refrescar() async throws              // sincroniza con la red\n}\n\nfinal class TareasRepoImpl: TareasRepositorio {\n    let local: TareasLocal      // SwiftData / GRDB\n    let remoto: TareasAPI\n\n    func tareas() -> AsyncStream<[Tarea]> { local.observar() }\n\n    func refrescar() async throws {\n        let nuevas = try await remoto.todas()      // DTOs\n        try await local.reemplazar(nuevas.map(\\.entidad))\n    }\n}",
+                  "title": "TareasRepo.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "En offline-first, ¿cuál es la fuente de verdad que la UI observa?",
+                  "options": [
+                    "La API",
+                    "La base de datos local",
+                    "Una variable global",
+                    "UserDefaults"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "La UI siempre lee del almacén local; la red solo actualiza ese almacén."
+                },
+                {
+                  "type": "quiz",
+                  "question": "Un feed que debe verse al instante y luego refrescarse solo. ¿Qué estrategia?",
+                  "options": [
+                    "Solo red",
+                    "Stale-while-revalidate",
+                    "Sin caché",
+                    "Network-first sin fallback"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Muestra la caché de inmediato y actualiza en segundo plano."
+                }
+              ]
+            },
+            {
+              "id": "red-pro",
+              "title": "Networking profesional: interceptores, refresh de token, reintentos",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Un cliente HTTP serio centraliza: autenticación (añadir token), refresh de token cuando expira (¡una sola vez aunque fallen 10 peticiones a la vez!), reintentos con backoff, paginación y mapeo de errores. Simula los reintentos:"
+                },
+                {
+                  "type": "widget",
+                  "name": "backoff"
+                },
+                {
+                  "type": "code",
+                  "source": "actor TokenStore {\n    private var tarea: Task<String, Error>?\n    func tokenValido() async throws -> String {\n        if let t = tarea { return try await t.value }      // reutiliza el refresh en curso\n        let t = Task { try await api.refrescarToken() }\n        tarea = t\n        defer { tarea = nil }\n        return try await t.value\n    }\n}\n\nstruct Cliente {\n    let tokens: TokenStore\n    func pedir<T: Decodable>(_ req: URLRequest) async throws -> T {\n        var r = req\n        r.setValue(\"Bearer \\(try await tokens.tokenValido())\", forHTTPHeaderField: \"Authorization\")\n        let (d, resp) = try await URLSession.shared.data(for: r)\n        if (resp as? HTTPURLResponse)?.statusCode == 401 { /* refrescar y reintentar 1 vez */ }\n        return try JSONDecoder().decode(T.self, from: d)\n    }\n}",
+                  "title": "Cliente.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Diez peticiones reciben 401 a la vez. ¿Qué haces?",
+                  "options": [
+                    "Cada una refresca el token",
+                    "Un único refresh compartido y todas esperan su resultado",
+                    "Cerrar sesión",
+                    "Ignorar el 401"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Si no coordinas, lanzas 10 refreshes (y algunos servidores invalidan el token anterior). Un actor serializa el proceso."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué errores conviene reintentar con backoff?",
+                  "options": [
+                    "400 Bad Request",
+                    "401 sin refresh",
+                    "503 / timeouts / errores de red transitorios",
+                    "Todos, siempre"
+                  ],
+                  "answerIndex": 2,
+                  "explanation": "Se reintenta lo transitorio e idempotente. Reintentar un 400 no lo arregla nunca."
+                }
+              ]
+            },
+            {
+              "id": "seguridad",
+              "title": "Seguridad móvil esencial",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "La seguridad no es opcional. Lo mínimo que debe dominar un dev avanzado: Keychain para secretos, ATS/HTTPS, certificate pinning en datos sensibles, biometría (Face ID) y no confiar en el cliente."
+                },
+                {
+                  "type": "sort",
+                  "prompt": "¿Dónde guardarías cada dato?",
+                  "buckets": [
+                    "Keychain 🔐",
+                    "UserDefaults",
+                    "Archivo / SwiftData"
+                  ],
+                  "items": [
+                    {
+                      "text": "Token de acceso (JWT)",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "Tema claro/oscuro elegido",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "Contraseña del usuario",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "Lista de tareas offline",
+                      "bucketIndex": 2
+                    },
+                    {
+                      "text": "¿Ya vio el onboarding? (Bool)",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "Clave de cifrado de la BD local",
+                      "bucketIndex": 0
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "source": "import LocalAuthentication\n\nfunc autenticar() async -> Bool {\n    let ctx = LAContext()\n    var error: NSError?\n    guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else { return false }\n    return (try? await ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,\n                                          localizedReason: \"Accede a tus datos\")) ?? false\n}\n\n// Keychain (esquema simplificado)\nlet query: [String: Any] = [\n    kSecClass as String: kSecClassGenericPassword,\n    kSecAttrAccount as String: \"token\",\n    kSecValueData as String: Data(\"abc123\".utf8),\n    kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly\n]\nSecItemAdd(query as CFDictionary, nil)",
+                  "title": "Seguridad.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué hace el certificate pinning?",
+                  "options": [
+                    "Cifra la base de datos",
+                    "Comprueba que el servidor presenta el certificado/clave esperado, frenando ataques man-in-the-middle",
+                    "Acelera HTTPS",
+                    "Reemplaza al Keychain"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "La app solo confía en tu certificado (o su clave pública), aunque un atacante instale un CA falso."
+                }
+              ]
+            },
+            {
+              "id": "observabilidad",
+              "title": "Logging, feature flags y observabilidad",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Una app en producción necesita visibilidad: logs estructurados (os.Logger), métricas, reportes de crashes y feature flags para activar/desactivar funciones sin publicar versión. Mide, no adivines."
+                },
+                {
+                  "type": "code",
+                  "source": "import OSLog\n\nextension Logger {\n    static let red = Logger(subsystem: \"com.miapp\", category: \"red\")\n}\nLogger.red.info(\"GET /feed → \\(status, privacy: .public)\")\nLogger.red.error(\"Fallo: \\(error.localizedDescription, privacy: .private)\")\n\n// Feature flags desacoplados por protocolo\nprotocol FeatureFlags { func activo(_ f: Feature) -> Bool }\nenum Feature: String { case nuevoCheckout, modoOscuroV2 }\n\nstruct FlagsRemotos: FeatureFlags {\n    let valores: [String: Bool]                     // vienen de Remote Config\n    func activo(_ f: Feature) -> Bool { valores[f.rawValue] ?? false }\n}",
+                  "title": "Observabilidad.swift"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Herramienta → para qué",
+                  "pairs": [
+                    {
+                      "left": "**os.Logger**",
+                      "right": "Logging estructurado y con privacidad"
+                    },
+                    {
+                      "left": "**Crashlytics / Sentry**",
+                      "right": "Reportes de crashes y errores en producción"
+                    },
+                    {
+                      "left": "**MetricKit**",
+                      "right": "Métricas de rendimiento reales de usuarios"
+                    },
+                    {
+                      "left": "**Feature flags**",
+                      "right": "Activar funciones sin nueva versión"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Por qué marcar privacy: .private en ciertos logs?",
+                  "options": [
+                    "Para que pesen menos",
+                    "Para no filtrar datos sensibles (emails, tokens) en logs legibles",
+                    "Porque es obligatorio compilar",
+                    "Para ocultar el subsystem"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Los valores dinámicos se redactan por defecto; así protegemos la privacidad del usuario."
+                }
+              ]
+            },
+            {
+              "id": "combo",
+              "title": "Todo junto: Clean + MMVC por feature",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Las arquitecturas se combinan. Un enfoque muy sólido: organiza el proyecto por features y, dentro de cada una, usa Clean para las capas (Domain / Data / Presentation) y MMVC en la capa de Presentation. Observa el recorrido de un dato:"
+                },
+                {
+                  "type": "architecture",
+                  "diagramID": "cleanmmvc"
+                },
+                {
+                  "type": "sort",
+                  "prompt": "Ubica cada archivo en su capa.",
+                  "buckets": [
+                    "Domain",
+                    "Data",
+                    "Presentation (MMVC)"
+                  ],
+                  "items": [
+                    {
+                      "text": "`Usuario` (entidad)",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "`ObtenerUsuarioUseCase`",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "`UsuarioRepositorio` (protocolo)",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "`UsuarioRepositorioAPI`",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "`UsuarioDTO` + mapper",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "`APIClient`",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "`PerfilController`",
+                      "bucketIndex": 2
+                    },
+                    {
+                      "text": "`PerfilModelView`",
+                      "bucketIndex": 2
+                    },
+                    {
+                      "text": "`PerfilView`",
+                      "bucketIndex": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "source": "Features/\n└── Perfil/\n    ├── Domain/\n    │   ├── Usuario.swift\n    │   ├── UsuarioRepositorio.swift       // protocolo\n    │   └── ObtenerUsuarioUseCase.swift\n    ├── Data/\n    │   ├── UsuarioDTO.swift\n    │   ├── UsuarioMapper.swift\n    │   └── UsuarioRepositorioAPI.swift\n    └── Presentation/\n        ├── PerfilController.swift\n        ├── PerfilModelView.swift\n        └── PerfilView.swift",
+                  "title": "Estructura por feature"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué capa NO debe conocer URLSession?",
+                  "options": [
+                    "Data",
+                    "Domain y Presentation",
+                    "Solo la View",
+                    "Ninguna"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Solo Data habla con el exterior; Domain y Presentation dependen de protocolos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "librerias",
+          "emoji": "🧰",
+          "title": "Bazar de Librerías",
+          "summary": "Swift Package Manager, CocoaPods, Alamofire, Kingfisher, SnapKit, Lottie, RxSwift, Swinject, Firebase y más.",
+          "level": "Avanzado",
+          "accentHex": "#EECA4E",
+          "lessons": [
+            {
+              "id": "gestores",
+              "title": "Gestores de dependencias: SPM, CocoaPods, Carthage",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Una librería externa ahorra tiempo… pero añade peso, riesgo y mantenimiento. Estas son las tres formas de incorporarlas:"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Gestor → característica",
+                  "pairs": [
+                    {
+                      "left": "**Swift Package Manager**",
+                      "right": "Oficial de Apple, integrado en Xcode (recomendado)"
+                    },
+                    {
+                      "left": "**CocoaPods**",
+                      "right": "Histórico, usa Podfile y genera un .xcworkspace"
+                    },
+                    {
+                      "left": "**Carthage**",
+                      "right": "Descentralizado: compila frameworks binarios"
+                    },
+                    {
+                      "left": "**XCFramework manual**",
+                      "right": "Arrastras un binario precompilado al proyecto"
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "source": "// Package.swift (SPM)\n// swift-tools-version: 5.9\nimport PackageDescription\n\nlet package = Package(\n    name: \"MiApp\",\n    platforms: [.iOS(.v16)],\n    dependencies: [\n        .package(url: \"https://github.com/Alamofire/Alamofire.git\", from: \"5.9.0\"),\n        .package(url: \"https://github.com/onevcat/Kingfisher.git\", from: \"7.0.0\"),\n    ],\n    targets: [\n        .target(name: \"MiApp\", dependencies: [\"Alamofire\", \"Kingfisher\"])\n    ]\n)",
+                  "title": "Package.swift"
+                },
+                {
+                  "type": "code",
+                  "source": "# Podfile (CocoaPods)\nplatform :ios, '16.0'\nuse_frameworks!\n\ntarget 'MiApp' do\n  pod 'SnapKit', '~> 5.7'\n  pod 'Lottie'\nend",
+                  "title": "Podfile"
+                },
+                {
+                  "type": "tip",
+                  "body": "En Xcode: File → Add Package Dependencies… y pega la URL del repositorio. Fija versiones (from:, exact:) para builds reproducibles."
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué gestor está integrado oficialmente en Xcode?",
+                  "options": [
+                    "CocoaPods",
+                    "Carthage",
+                    "Swift Package Manager",
+                    "npm"
+                  ],
+                  "answerIndex": 2,
+                  "explanation": "SPM viene con Xcode y es el estándar actual."
+                }
+              ]
+            },
+            {
+              "id": "red",
+              "title": "Networking: URLSession y Alamofire",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Para red no necesitas librerías: URLSession con async/await es suficiente en la mayoría de apps. Alamofire añade ergonomía: interceptores, reintentos, validación, subida de archivos, etc."
+                },
+                {
+                  "type": "code",
+                  "source": "// 1) Nativo: URLSession + Codable\nfunc obtenerUsuarios() async throws -> [Usuario] {\n    let url = URL(string: \"https://api.ejemplo.com/users\")!\n    let (data, respuesta) = try await URLSession.shared.data(from: url)\n    guard (respuesta as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }\n    return try JSONDecoder().decode([Usuario].self, from: data)\n}\n\n// 2) Alamofire\nimport Alamofire\n\nfunc obtenerConAlamofire() async throws -> [Usuario] {\n    try await AF.request(\"https://api.ejemplo.com/users\")\n        .validate(statusCode: 200..<300)\n        .serializingDecodable([Usuario].self)\n        .value\n}",
+                  "title": "Red.swift"
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Descarga datos con URLSession y async/await.",
+                  "template": "let (data, _) = try [[await]] URLSession.shared.[[data]](from: url)",
+                  "distractors": [
+                    "async",
+                    "fetch",
+                    "download"
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "Tu app solo hace GET/POST simples. ¿Qué recomiendas?",
+                  "options": [
+                    "Alamofire sí o sí",
+                    "URLSession nativo: menos dependencias",
+                    "Escribir sockets a mano",
+                    "Usar WebView"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Menos dependencias = menos riesgo. Añade Alamofire solo si de verdad aporta valor (interceptores, reintentos, etc.)."
+                },
+                {
+                  "type": "tip",
+                  "body": "Esconde la librería detrás de un protocolo (ClienteHTTP). Así puedes cambiar Alamofire por URLSession (o un mock) sin tocar el resto de tu app."
+                }
+              ]
+            },
+            {
+              "id": "ui-libs",
+              "title": "Imágenes, layout y animaciones: Kingfisher, SnapKit, Lottie",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Tres clásicos del ecosistema que resuelven problemas comunes de UI:"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Librería → para qué",
+                  "pairs": [
+                    {
+                      "left": "**Kingfisher / SDWebImage**",
+                      "right": "Descarga y cachea imágenes remotas"
+                    },
+                    {
+                      "left": "**SnapKit**",
+                      "right": "Auto Layout con sintaxis declarativa (UIKit)"
+                    },
+                    {
+                      "left": "**Lottie**",
+                      "right": "Animaciones vectoriales exportadas desde After Effects"
+                    },
+                    {
+                      "left": "**SwiftLint**",
+                      "right": "Reglas de estilo automáticas"
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "source": "import Kingfisher\nimageView.kf.setImage(with: URL(string: \"https://img.com/a.png\"),\n                      placeholder: UIImage(named: \"placeholder\"))\n\n// SwiftUI: KFImage(url).resizable().scaledToFit()\n\nimport SnapKit\ntarjeta.snp.makeConstraints { make in\n    make.center.equalToSuperview()\n    make.width.equalTo(220)\n    make.height.equalTo(tarjeta.snp.width).multipliedBy(0.6)\n}\n\nimport Lottie\nlet animacion = LottieAnimationView(name: \"confeti\")\nanimacion.loopMode = .loop\nanimacion.play()",
+                  "title": "Librerias UI.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué ventaja da Kingfisher frente a AsyncImage básico?",
+                  "options": [
+                    "Nada",
+                    "Caché en memoria/disco, placeholders, transformaciones y reintentos",
+                    "Es más lento pero más bonito",
+                    "Solo funciona offline"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "AsyncImage no cachea de forma persistente; Kingfisher sí y ofrece muchas opciones."
+                }
+              ]
+            },
+            {
+              "id": "reactivo",
+              "title": "RxSwift vs Combine",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "RxSwift (ReactiveX) y Combine (Apple) comparten ideas: flujos de eventos, operadores y suscripciones. RxSwift es multiplataforma, tiene muchos operadores y gran legado en apps UIKit; Combine es nativo y se integra con SwiftUI. Hoy, para código nuevo, async/await + AsyncSequence cubre muchos casos."
+                },
+                {
+                  "type": "code",
+                  "source": "// RxSwift\nimport RxSwift, RxCocoa\nlet bag = DisposeBag()\n\ncampoTexto.rx.text.orEmpty\n    .debounce(.milliseconds(300), scheduler: MainScheduler.instance)\n    .distinctUntilChanged()\n    .subscribe(onNext: { print($0) })\n    .disposed(by: bag)\n\n// Equivalente en Combine\n$texto.debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)\n      .removeDuplicates()\n      .sink { print($0) }\n      .store(in: &cancellables)",
+                  "title": "Rx vs Combine.swift"
+                },
+                {
+                  "type": "match",
+                  "prompt": "RxSwift → Combine",
+                  "pairs": [
+                    {
+                      "left": "DisposeBag",
+                      "right": "Set"
+                    },
+                    {
+                      "left": "Observable",
+                      "right": "Publisher"
+                    },
+                    {
+                      "left": "distinctUntilChanged",
+                      "right": "removeDuplicates"
+                    },
+                    {
+                      "left": "BehaviorRelay",
+                      "right": "CurrentValueSubject"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué haría que elijas Combine sobre RxSwift en una app nueva con SwiftUI?",
+                  "options": [
+                    "Que sea más antiguo",
+                    "Es nativo (sin dependencia) y se integra con @Published",
+                    "Que tenga menos operadores",
+                    "No hay razón alguna"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Menos dependencias externas y mejor integración con el ecosistema de Apple."
+                }
+              ]
+            },
+            {
+              "id": "di",
+              "title": "Inyección de dependencias: manual y Swinject",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "La inyección de dependencias consiste en recibir las dependencias en lugar de crearlas dentro. Con protocolos puedes cambiar la implementación (real, mock, falla) sin tocar el ViewModel/Controller. Pruébalo:"
+                },
+                {
+                  "type": "widget",
+                  "name": "dependency"
+                },
+                {
+                  "type": "code",
+                  "source": "// Manual (¡suele ser suficiente!)\nprotocol UsuarioServicio { func nombre() async throws -> String }\n\nfinal class PerfilViewModel {\n    private let servicio: UsuarioServicio\n    init(servicio: UsuarioServicio) { self.servicio = servicio }   // inyección por constructor\n}\n\n// Contenedor Swinject\nimport Swinject\nlet contenedor = Container()\ncontenedor.register(UsuarioServicio.self) { _ in UsuarioServicioAPI() }\ncontenedor.register(PerfilViewModel.self) { r in\n    PerfilViewModel(servicio: r.resolve(UsuarioServicio.self)!)\n}\nlet vm = contenedor.resolve(PerfilViewModel.self)!",
+                  "title": "DI.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Cuál es el mayor beneficio de la inyección por constructor?",
+                  "options": [
+                    "Código más corto",
+                    "Poder sustituir dependencias (mocks) y testear sin red real",
+                    "Que no se necesitan protocolos",
+                    "Que evita usar let"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Facilita pruebas unitarias aisladas y reduce el acoplamiento."
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Inyecta el servicio por el inicializador.",
+                  "template": "final class VM {\n    private let servicio: Servicio\n    [[init]](servicio: Servicio) { self.servicio = servicio }\n}",
+                  "distractors": [
+                    "func",
+                    "deinit",
+                    "lazy"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "backend",
+              "title": "Backend y bases de datos de terceros",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Antes de añadir un SDK pesado, pregúntate: ¿lo necesito?, ¿está mantenido?, ¿qué licencia tiene?, ¿cuánto pesa?, ¿hay alternativa nativa? y ¿cómo lo aíslo? (detrás de un protocolo)."
+                },
+                {
+                  "type": "match",
+                  "prompt": "Servicio/Librería → uso típico",
+                  "pairs": [
+                    {
+                      "left": "**Firebase**",
+                      "right": "Auth, Firestore, Analytics, Crashlytics, Push"
+                    },
+                    {
+                      "left": "**Realm**",
+                      "right": "Base de datos móvil orientada a objetos"
+                    },
+                    {
+                      "left": "**GRDB**",
+                      "right": "Capa Swift moderna sobre SQLite"
+                    },
+                    {
+                      "left": "**Supabase**",
+                      "right": "Backend open source tipo Postgres + Auth"
+                    },
+                    {
+                      "left": "**Sentry**",
+                      "right": "Monitoreo de errores y rendimiento"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "Quieres usar una librería de un repo abandonado desde 2019. ¿Qué haces?",
+                  "options": [
+                    "La usas sin dudar",
+                    "Evalúas riesgo: alternativa mantenida, fork propio o implementación nativa",
+                    "La copias y pegas sin licencia",
+                    "Cambias la versión de iOS"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Una dependencia sin mantenimiento acabará rompiéndose con nuevas versiones de Xcode/iOS."
+                },
+                {
+                  "type": "warning",
+                  "body": "Aísla SIEMPRE las librerías de terceros detrás de tus propios protocolos (patrón adapter). Cambiarlas dolerá muchísimo menos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "calidad",
+          "emoji": "🧪",
+          "title": "Laboratorio de Calidad",
+          "summary": "Testing con XCTest y Swift Testing, mocks, herramientas de calidad, CI/CD y publicación.",
+          "level": "Experto",
+          "accentHex": "#F92672",
+          "lessons": [
+            {
+              "id": "testing",
+              "title": "Testing: XCTest y Swift Testing",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Una arquitectura limpia vale por lo fácil que es probarla. Tienes dos opciones: XCTest (clásico) y Swift Testing (nuevo, con macros @Test y #expect)."
+                },
+                {
+                  "type": "code",
+                  "source": "// XCTest\nimport XCTest\nfinal class CalculadoraTests: XCTestCase {\n    func testSuma() {\n        XCTAssertEqual(Calculadora().sumar(2, 3), 5)\n    }\n}\n\n// Swift Testing (Xcode 16+)\nimport Testing\n@Test func sumaBasica() {\n    #expect(Calculadora().sumar(2, 3) == 5)\n}\n\n@Test(\"Descuento por rango\", arguments: [(100, 90), (200, 180)])\nfunc descuento(precio: Int, esperado: Int) {\n    #expect(aplicarDescuento(precio) == esperado)\n}",
+                  "title": "Tests.swift"
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Escribe una aserción con Swift Testing.",
+                  "template": "[[@Test]] func esPar() {\n    [[#expect]](4 % 2 == 0)\n}",
+                  "distractors": [
+                    "@Check",
+                    "#assert",
+                    "@Spec"
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué hace XCTAssertEqual(a, b)?",
+                  "options": [
+                    "Asigna a en b",
+                    "Falla el test si a y b no son iguales",
+                    "Imprime ambos valores",
+                    "Ignora el test"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Es una aserción: si los valores difieren, el test falla."
+                }
+              ]
+            },
+            {
+              "id": "mocks",
+              "title": "Mocks, stubs y el patrón AAA",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Para testear un ViewModel/Controller sin red real, inyectas un doble de prueba (mock/stub/fake) que cumple el mismo protocolo. Estructura cada test con AAA: Arrange (preparar), Act (actuar), Assert (verificar)."
+                },
+                {
+                  "type": "code",
+                  "source": "protocol TareasServicio { func obtener() async throws -> [String] }\n\nstruct TareasServicioStub: TareasServicio {\n    var resultado: Result<[String], Error>\n    func obtener() async throws -> [String] { try resultado.get() }\n}\n\nfinal class TareasVMTests: XCTestCase {\n    func testCargarExito() async {\n        // Arrange\n        let vm = TareasViewModel(servicio: TareasServicioStub(resultado: .success([\"A\", \"B\"])))\n        // Act\n        await vm.cargar()\n        // Assert\n        XCTAssertEqual(vm.tareas.count, 2)\n    }\n}",
+                  "title": "TareasVMTests.swift"
+                },
+                {
+                  "type": "order",
+                  "prompt": "Ordena las fases de un test AAA.",
+                  "lines": [
+                    "// Arrange: crear sut y dependencias falsas",
+                    "// Act: ejecutar la acción a probar",
+                    "// Assert: verificar el resultado esperado"
+                  ],
+                  "isCode": true
+                },
+                {
+                  "type": "match",
+                  "prompt": "Doble de prueba → qué hace",
+                  "pairs": [
+                    {
+                      "left": "**Stub**",
+                      "right": "Devuelve respuestas predefinidas"
+                    },
+                    {
+                      "left": "**Mock**",
+                      "right": "Verifica cómo fue llamado"
+                    },
+                    {
+                      "left": "**Fake**",
+                      "right": "Implementación simplificada que funciona (BD en memoria)"
+                    },
+                    {
+                      "left": "**Spy**",
+                      "right": "Registra llamadas para revisarlas después"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Por qué las arquitecturas con protocolos (MVVM, MMVC, VIPER, Clean) son más fáciles de testear?",
+                  "options": [
+                    "Porque usan menos código",
+                    "Porque puedes reemplazar dependencias reales por dobles de prueba",
+                    "Porque no usan clases",
+                    "Porque Xcode las prueba solo"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Al depender de abstracciones, los tests aíslan la lógica sin red, disco ni UI."
+                }
+              ]
+            },
+            {
+              "id": "herramientas",
+              "title": "Herramientas de calidad y rendimiento",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Escribir código es la mitad: hay que mantenerlo, medirlo y pulirlo. Estas son las herramientas esenciales del día a día:"
+                },
+                {
+                  "type": "match",
+                  "prompt": "Herramienta → uso",
+                  "pairs": [
+                    {
+                      "left": "**Instruments**",
+                      "right": "Perfilado: CPU, memoria, fugas, red"
+                    },
+                    {
+                      "left": "**SwiftLint**",
+                      "right": "Reglas de estilo y malas prácticas"
+                    },
+                    {
+                      "left": "**SwiftFormat**",
+                      "right": "Formatea el código automáticamente"
+                    },
+                    {
+                      "left": "**Xcode Previews**",
+                      "right": "Ver la UI SwiftUI en vivo mientras programas"
+                    },
+                    {
+                      "left": "**Memory Graph Debugger**",
+                      "right": "Encontrar ciclos de retención visualmente"
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "Sospechas de una fuga de memoria por un ciclo de retención. ¿Qué herramienta usas primero?",
+                  "options": [
+                    "SwiftFormat",
+                    "Memory Graph Debugger / Instruments (Leaks)",
+                    "Xcode Previews",
+                    "TestFlight"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "El Memory Graph muestra qué objetos siguen vivos y quién los retiene."
+                },
+                {
+                  "type": "tip",
+                  "body": "Checklist de \"listo para producción\": tests pasando, sin warnings, SwiftLint limpio, sin fugas en Instruments, accesibilidad (VoiceOver, Dynamic Type) revisada, modo oscuro probado 🌙."
+                }
+              ]
+            },
+            {
+              "id": "cicd",
+              "title": "CI/CD y publicación en App Store",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "La integración continua compila y prueba cada cambio automáticamente; la entrega continua sube builds a testers y a la tienda sin trabajo manual."
+                },
+                {
+                  "type": "match",
+                  "prompt": "Concepto/Herramienta → qué es",
+                  "pairs": [
+                    {
+                      "left": "**TestFlight**",
+                      "right": "Distribución de betas a testers"
+                    },
+                    {
+                      "left": "**Xcode Cloud**",
+                      "right": "CI/CD oficial de Apple"
+                    },
+                    {
+                      "left": "**Fastlane**",
+                      "right": "Automatiza builds, firmas y subida a la tienda"
+                    },
+                    {
+                      "left": "**Provisioning Profile**",
+                      "right": "Vincula app, certificado y dispositivos/distribución"
+                    },
+                    {
+                      "left": "**App Store Connect**",
+                      "right": "Portal de gestión y envío a revisión"
+                    }
+                  ]
+                },
+                {
+                  "type": "code",
+                  "source": "# Fastfile (Fastlane)\ndefault_platform(:ios)\n\nplatform :ios do\n  desc \"Sube una beta a TestFlight\"\n  lane :beta do\n    run_tests(scheme: \"MiApp\")\n    increment_build_number\n    build_app(scheme: \"MiApp\")\n    upload_to_testflight\n  end\nend",
+                  "title": "Fastfile"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué orden tiene un flujo sano de entrega?",
+                  "options": [
+                    "Subir → Compilar → Probar",
+                    "Compilar → Probar → Distribuir a testers → Publicar",
+                    "Publicar → Probar",
+                    "Probar solo en producción"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Cada paso es una compuerta de calidad antes del siguiente."
+                },
+                {
+                  "type": "tip",
+                  "body": "🎉 Si llegaste hasta aquí: dominas desde let hasta VIPER, MMVC, Clean y CI/CD. ¡Ahora construye tu propia app!"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "proyecto",
+          "emoji": "🚀",
+          "title": "Proyecto Final: TareasPro",
+          "summary": "Construye una app real de principio a fin: offline-first, Clean + MMVC, DI, tests y release. Misiones prácticas en Xcode.",
+          "level": "Maestría",
+          "accentHex": "#F92672",
+          "lessons": [
+            {
+              "id": "p-plan",
+              "title": "Misión 1 · Diseña antes de programar",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Vas a construir TareasPro: una app de tareas profesional. Requisitos:\n\nLista, crear, completar y borrar tareas.\nOffline-first con SwiftData y sincronización remota simulada.\nArquitectura Clean + MMVC por feature.\nDependencias inyectadas por protocolos.\nTests unitarios del Controller y del UseCase.\n\nLos profesionales diseñan antes de abrir Xcode. Responde y luego pasa a la misión práctica."
+                },
+                {
+                  "type": "sort",
+                  "prompt": "Clasifica cada requisito: ¿es funcional (qué hace) o no funcional (cómo debe comportarse)?",
+                  "buckets": [
+                    "Funcional",
+                    "No funcional"
+                  ],
+                  "items": [
+                    {
+                      "text": "El usuario puede marcar una tarea como completada",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "La app debe funcionar sin conexión",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "El usuario puede borrar tareas",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "La lista debe cargar en menos de 300 ms",
+                      "bucketIndex": 1
+                    },
+                    {
+                      "text": "Las tareas se sincronizan con el servidor",
+                      "bucketIndex": 0
+                    },
+                    {
+                      "text": "El código debe tener tests de la lógica de negocio",
+                      "bucketIndex": 1
+                    }
+                  ]
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Por qué conviene definir primero el Dominio (entidades y casos de uso)?",
+                  "options": [
+                    "Porque es lo más fácil",
+                    "Porque es lo más estable y no depende de UI ni de red: guía el resto",
+                    "Porque Xcode lo exige",
+                    "No conviene"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "El negocio cambia menos que la UI o la API; empezar por él da cimientos firmes."
+                },
+                {
+                  "type": "checklist",
+                  "prompt": "Misión: crea el proyecto y la estructura base.",
+                  "checklist": [
+                    "Crea un proyecto SwiftUI **TareasPro** (iOS 17+) con tests habilitados",
+                    "Crea las carpetas Features/Tareas/{Domain,Data,Presentation}",
+                    "Añade SwiftLint por SPM o Homebrew (opcional, recomendado)",
+                    "Haz tu primer commit en git con un .gitignore de Xcode"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "p-dominio",
+              "title": "Misión 2 · Dominio y datos",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Primero lo estable: entidades, casos de uso y contrato del repositorio. Nada de UIKit, SwiftUI ni URLSession aquí."
+                },
+                {
+                  "type": "code",
+                  "source": "// Domain/Tarea.swift\nstruct Tarea: Identifiable, Equatable, Sendable {\n    let id: UUID\n    var titulo: String\n    var hecha: Bool\n}\n\n// Domain/TareasRepositorio.swift\nprotocol TareasRepositorio: Sendable {\n    func todas() async throws -> [Tarea]\n    func guardar(_ t: Tarea) async throws\n    func borrar(id: UUID) async throws\n}\n\n// Domain/AlternarTareaUseCase.swift\nstruct AlternarTareaUseCase {\n    let repo: TareasRepositorio\n    func ejecutar(_ t: Tarea) async throws -> Tarea {\n        var copia = t\n        copia.hecha.toggle()\n        try await repo.guardar(copia)\n        return copia\n    }\n}",
+                  "title": "Domain"
+                },
+                {
+                  "type": "bug",
+                  "question": "Este UseCase viola la regla de la dependencia. ¿Qué línea es el problema?",
+                  "source": "import SwiftUI\n\nstruct CrearTareaUseCase {\n    let repo: TareasRepositorio\n    func ejecutar(titulo: String) async throws {\n        guard !titulo.isEmpty else { return }\n        try await repo.guardar(Tarea(id: UUID(), titulo: titulo, hecha: false))\n    }\n}",
+                  "bugLines": [
+                    1
+                  ],
+                  "explanation": "El Dominio no debe importar SwiftUI (ni UIKit): debe ser Swift puro, testeable sin la capa visual."
+                },
+                {
+                  "type": "checklist",
+                  "prompt": "Misión: implementa Domain y un repositorio en memoria.",
+                  "checklist": [
+                    "Crea Tarea, TareasRepositorio y 2 UseCases (Crear, Alternar)",
+                    "Crea TareasRepoEnMemoria (un actor que guarda en un array) para empezar",
+                    "Escribe 3 tests de AlternarTareaUseCase con un repo falso",
+                    "Reemplaza el repo en memoria por una implementación con **SwiftData**"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "p-ui",
+              "title": "Misión 3 · Presentación MMVC",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Ahora la capa visual con MMVC: el Controller orquesta UseCases, genera ModelViews y la View solo pinta y reporta eventos."
+                },
+                {
+                  "type": "compare",
+                  "prompt": "¿Dónde debe vivir la lógica \"al tocar una tarea, alternarla y refrescar la lista\"?",
+                  "left": "struct TareasView: View {\n    @State var tareas: [Tarea] = []\n    var body: some View {\n        List(tareas) { t in\n            Button(t.titulo) {\n                Task {\n                    var c = t; c.hecha.toggle()\n                    try? await URLSession.shared.upload(c)   // lógica + red en la View\n                    tareas = try await repo.todas()\n                }\n            }\n        }\n    }\n}",
+                  "right": "struct TareasView: View {\n    @State var controller: TareasController\n    var body: some View {\n        List(controller.items) { item in\n            Button(item.titulo) { Task { await controller.alternar(item.id) } }\n        }\n    }\n}\n// El Controller llama al UseCase y regenera los ModelViews",
+                  "answer": "right",
+                  "explanation": "La View solo pinta y reporta; el Controller orquesta. Así puedes testear la lógica sin UI."
+                },
+                {
+                  "type": "code",
+                  "source": "@MainActor @Observable\nfinal class TareasController {\n    private(set) var items: [TareaModelView] = []\n    private var tareas: [Tarea] = []\n    private let alternar: AlternarTareaUseCase\n    private let repo: TareasRepositorio\n\n    init(repo: TareasRepositorio) {\n        self.repo = repo\n        self.alternar = AlternarTareaUseCase(repo: repo)\n    }\n    func cargar() async {\n        tareas = (try? await repo.todas()) ?? []\n        items = tareas.map(TareaModelView.init)\n    }\n    func alternar(_ id: UUID) async {\n        guard let t = tareas.first(where: { $0.id == id }),\n              let nueva = try? await alternar.ejecutar(t) else { return }\n        if let i = tareas.firstIndex(where: { $0.id == id }) { tareas[i] = nueva }\n        items = tareas.map(TareaModelView.init)\n    }\n}",
+                  "title": "TareasController.swift"
+                },
+                {
+                  "type": "checklist",
+                  "prompt": "Misión: construye la UI.",
+                  "checklist": [
+                    "Crea TareaModelView (título, icono según hecha, accesibilidad)",
+                    "Crea TareasController con cargar() y alternar(_:)",
+                    "Crea TareasView que solo pinta controller.items",
+                    "Ensambla todo en un *composition root* (App) inyectando el repositorio",
+                    "Añade un botón para crear tareas y swipe para borrar"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "p-release",
+              "title": "Misión 4 · Tests, calidad y release",
+              "blocks": [
+                {
+                  "type": "text",
+                  "body": "Un proyecto profesional se entrega probado, medido y empaquetado. Cierra el ciclo:"
+                },
+                {
+                  "type": "code",
+                  "source": "@MainActor\nfinal class TareasControllerTests: XCTestCase {\n    func testAlternarActualizaItems() async {\n        let repo = RepoFalso(tareas: [Tarea(id: UUID(), titulo: \"A\", hecha: false)])\n        let sut = TareasController(repo: repo)\n        await sut.cargar()\n\n        await sut.alternar(sut.items[0].id)\n\n        XCTAssertEqual(sut.items[0].icono, \"checkmark.circle.fill\")\n    }\n}",
+                  "title": "TareasControllerTests.swift"
+                },
+                {
+                  "type": "quiz",
+                  "question": "¿Qué tipo de test es TareasControllerTests con un repositorio falso?",
+                  "options": [
+                    "UI test",
+                    "Test unitario aislado",
+                    "Test de integración con red real",
+                    "Snapshot test"
+                  ],
+                  "answerIndex": 1,
+                  "explanation": "Aísla el Controller sustituyendo la dependencia por un doble de prueba."
+                },
+                {
+                  "type": "checklist",
+                  "prompt": "Misión: calidad y publicación.",
+                  "checklist": [
+                    "Cubre con tests el UseCase y el Controller (≥ 70% de cobertura en esas capas)",
+                    "Ejecuta Instruments (Leaks y Time Profiler) y corrige lo que aparezca",
+                    "Revisa accesibilidad: VoiceOver, Dynamic Type y modo oscuro",
+                    "Configura CI (Xcode Cloud o GitHub Actions) que compile y pruebe en cada push",
+                    "Sube un build a TestFlight y pruébalo en tu dispositivo"
+                  ]
+                },
+                {
+                  "type": "tip",
+                  "body": "🎓 Al completar esta misión ya has recorrido todo el camino: de let a una app con arquitectura profesional. Ahora publícala, enséñala y sigue iterando."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

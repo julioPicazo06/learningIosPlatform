@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "gato_01_gatito.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

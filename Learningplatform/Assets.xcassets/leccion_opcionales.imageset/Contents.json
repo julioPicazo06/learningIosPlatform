@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "leccion_opcionales.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "lobo_03_explorador.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
