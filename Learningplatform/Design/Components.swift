@@ -181,6 +181,7 @@ struct ListGlyph: View {
     var size: CGFloat = 52
     var plate: Color = AppTheme.chrome
     var isSelected: Bool = false
+    var isLocked: Bool = false
 
     var body: some View {
         let metrics = SceneArt.listMetrics(for: assetName)
@@ -190,6 +191,7 @@ struct ListGlyph: View {
         Image(assetName)
             .resizable()
             .scaledToFill()
+            .saturation(isLocked ? 0 : 1)
             .frame(width: renderedWidth, height: size)
             .offset(x: shiftX, y: shiftY)
             .frame(width: size, height: size)
@@ -209,17 +211,18 @@ struct QuietRow: View {
     var art: String
     var plate: Color = AppTheme.chrome
     var isSelected: Bool = false
+    var isLocked: Bool = false
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            ListGlyph(assetName: art, plate: plate, isSelected: isSelected)
+            ListGlyph(assetName: art, plate: plate, isSelected: isSelected, isLocked: isLocked)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(AppTheme.headlineFont)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(isLocked ? AppTheme.inkMuted : .primary)
                 Text(detail)
                     .font(AppTheme.captionFont)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(isLocked ? AppTheme.inkMuted : .secondary)
                     .lineLimit(2)
             }
             Spacer(minLength: 8)
@@ -262,6 +265,7 @@ struct CourseBar: View {
     let name: String
     let action: () -> Void
     var onBack: (() -> Void)?
+    var showsDevelopment = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -285,9 +289,9 @@ struct CourseBar: View {
                         plate: AvatarInk.plate(for: avatarSpecies)
                     )
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Ver progreso")
+                        Text(showsDevelopment ? "Desarrollo" : "Ver progreso")
                             .font(AppTheme.captionFont)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(showsDevelopment ? AppTheme.courseAccent : .secondary)
                         Text(name)
                             .font(AppTheme.headlineFont)
                             .foregroundStyle(.primary)
@@ -353,6 +357,55 @@ struct StepMeter: View {
     }
 }
 
+/// Baja desde la lección de arriba y dobla, con la punta hacia la de al lado.
+private struct LessonPathArrow: View {
+    let accent: Color
+    /// La punta mira a la izquierda.
+    let pointsLeading: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            let headLength: CGFloat = 22
+            let headHalf: CGFloat = 9
+            let midY = min(64, size.height * 0.4)
+            let start = CGPoint(x: size.width * 0.42, y: 0)
+            let control = CGPoint(x: start.x, y: midY + 16)
+            let end = CGPoint(x: size.width - 2, y: midY)
+
+            func place(_ point: CGPoint) -> CGPoint {
+                pointsLeading ? CGPoint(x: size.width - point.x, y: point.y) : point
+            }
+
+            let travel = CGPoint(x: end.x - control.x, y: end.y - control.y)
+            let length = hypot(travel.x, travel.y)
+            let ux = (pointsLeading ? -travel.x : travel.x) / length
+            let uy = travel.y / length
+            let tip = place(end)
+            let base = CGPoint(x: tip.x - ux * headLength, y: tip.y - uy * headLength)
+
+            var curve = Path()
+            curve.move(to: place(start))
+            curve.addQuadCurve(to: base, control: place(control))
+            context.stroke(
+                curve,
+                with: .color(accent),
+                style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round)
+            )
+
+            let notch = CGPoint(x: base.x + ux * 8, y: base.y + uy * 8)
+            let px = -uy
+            let py = ux
+            var head = Path()
+            head.move(to: tip)
+            head.addLine(to: CGPoint(x: base.x + px * headHalf, y: base.y + py * headHalf))
+            head.addLine(to: notch)
+            head.addLine(to: CGPoint(x: base.x - px * headHalf, y: base.y - py * headHalf))
+            head.closeSubpath()
+            context.fill(head, with: .color(accent))
+        }
+    }
+}
+
 struct LessonPathStop: Identifiable, Equatable {
     let id: String
     let number: Int
@@ -368,24 +421,30 @@ struct LessonPathMap: View {
     var onSelect: (String) -> Void
 
     var body: some View {
-        ZStack(alignment: .top) {
-            Capsule()
-                .fill(accent.opacity(0.35))
-                .frame(width: 6)
-                .padding(.vertical, 40)
-            VStack(spacing: 18) {
-                ForEach(Array(stops.enumerated()), id: \.element.id) { index, stop in
-                    HStack(spacing: 0) {
-                        if index.isMultiple(of: 2) {
-                            stopButton(stop)
-                            Spacer(minLength: 36)
-                        } else {
-                            Spacer(minLength: 36)
-                            stopButton(stop)
-                        }
+        VStack(spacing: 8) {
+            ForEach(Array(stops.enumerated()), id: \.element.id) { index, stop in
+                HStack(alignment: .top, spacing: 0) {
+                    if index.isMultiple(of: 2) {
+                        stopButton(stop)
+                        pathLink(showsArrow: index > 0, pointsLeading: true)
+                    } else {
+                        pathLink(showsArrow: true, pointsLeading: false)
+                        stopButton(stop)
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func pathLink(showsArrow: Bool, pointsLeading: Bool) -> some View {
+        if showsArrow {
+            LessonPathArrow(accent: accent, pointsLeading: pointsLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minHeight: 96)
+                .accessibilityHidden(true)
+        } else {
+            Spacer(minLength: 36)
         }
     }
 
@@ -460,6 +519,22 @@ struct LessonPathMap: View {
 
 enum SceneArt {
     static let courseHeader = "header_curso"
+
+    /// Un presentador por mundo. Con cuatro dibujos, el reparto se repite en orden.
+    static func presenterAsset(worldID: String) -> String {
+        let worlds = [
+            "fundamentos", "tipos", "avanzado", "profundo", "ui",
+            "swiftui-pro", "arquitecturas", "arq-pro", "librerias", "calidad", "proyecto"
+        ]
+        let cast = [
+            "profesor_mapache_libro",
+            "profesor_zorro_varita",
+            "profesor_perro_pergamino",
+            "profesor_cuervo_libro"
+        ]
+        let index = worlds.firstIndex(of: worldID) ?? 0
+        return cast[index % cast.count]
+    }
 
     static func rankAsset(level: Int) -> String {
         let names = [

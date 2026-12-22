@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "profesor_perro_pergamino.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

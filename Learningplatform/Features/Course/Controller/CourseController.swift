@@ -2,21 +2,27 @@ import SwiftUI
 
 struct CourseController: View {
     private let progress: LearningProgress
+    private let development: DevelopmentSettings
     @State private var modelView: CourseModelView
     @State private var selectedWorldID: String?
     @State private var worldBackID: UUID?
     @Environment(\.pushBack) private var pushBack
     @Environment(\.popBack) private var popBack
 
-    init(course: Course, progress: LearningProgress) {
+    init(
+        course: Course,
+        progress: LearningProgress,
+        development: DevelopmentSettings = DevelopmentSettings()
+    ) {
         self.progress = progress
-        _modelView = State(initialValue: CourseModelView(course: course))
+        self.development = development
+        _modelView = State(initialValue: CourseModelView(course: course, progress: progress))
     }
 
     var body: some View {
         Group {
             if let worldID = selectedWorldID, let world = modelView.world(id: worldID) {
-                WorldController(world: world, progress: progress)
+                WorldController(world: world, progress: progress, development: development)
             } else {
                 CourseView(modelView: modelView, onSelect: open)
             }
@@ -33,7 +39,7 @@ struct CourseController: View {
     }
 
     private func open(worldID: String) {
-        guard modelView.world(id: worldID) != nil else { return }
+        guard modelView.canOpen(id: worldID) else { return }
         selectedWorldID = worldID
         guard worldBackID == nil else { return }
         worldBackID = pushBack { selectedWorldID = nil }

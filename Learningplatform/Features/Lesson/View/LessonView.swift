@@ -12,38 +12,16 @@ struct LessonView: View {
     var onCheck: (Int) -> Void = { _ in }
     var onAdvance: () -> Void = {}
     var onRetreat: () -> Void = {}
+    var skipsChallenges = false
     @Environment(\.appPalette) private var palette
+    @Environment(\.colorScheme) private var colorScheme
 
     private var accent: Color { Color(hex: modelView.accentHex) }
+    private var canAdvance: Bool { modelView.canLeaveStep || skipsChallenges }
+    private var barColor: Color { colorScheme == .dark ? AppTheme.canvas : AppTheme.paper }
 
     var body: some View {
-        ScreenColumn(spacing: AppTheme.blockSpacing) {
-            if let block = modelView.currentBlock {
-                VStack(alignment: .leading, spacing: AppTheme.cardSpacing) {
-                    Text(modelView.stepCaption)
-                        .font(AppTheme.captionBoldFont)
-                        .foregroundStyle(accent)
-                    blockView(block)
-                }
-                .padding(AppTheme.pagePadding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
-                        .strokeBorder(accent.opacity(0.4), lineWidth: 1)
-                }
-            }
-            if let levelUp = modelView.levelUpLabel {
-                SuccessText(text: levelUp)
-            }
-            if modelView.isLastStep && modelView.canLeaveStep && modelView.isReady {
-                SuccessText(text: "Lección lista")
-                if let reward = modelView.readyRewardLabel {
-                    RewardText(text: reward, prominent: true)
-                }
-            }
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
+        VStack(spacing: 0) {
             VStack(spacing: 0) {
                 Text(modelView.title)
                     .font(AppTheme.headlineFont)
@@ -59,8 +37,54 @@ struct LessonView: View {
                     accent: accent
                 )
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+            .background(barColor)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppTheme.blockSpacing) {
+            let pieces = modelView.currentBlocks
+            if !pieces.isEmpty {
+                VStack(alignment: .leading, spacing: AppTheme.cardSpacing) {
+                    Text(modelView.stepCaption)
+                        .font(AppTheme.captionBoldFont)
+                        .foregroundStyle(accent)
+                    VStack(alignment: .leading, spacing: AppTheme.blockSpacing) {
+                        ForEach(pieces) { block in
+                            blockView(block, limitCode: modelView.scrollsReferenceCode)
+                        }
+                    }
+                }
+                .padding(AppTheme.pagePadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                        .strokeBorder(accent.opacity(0.4), lineWidth: 1)
+                }
+            }
+            if let levelUp = modelView.levelUpLabel {
+                SuccessText(text: levelUp)
+            }
+            if modelView.isLastStep && canAdvance && (modelView.isReady || skipsChallenges) {
+                SuccessText(text: "Lección lista")
+                if let reward = modelView.readyRewardLabel {
+                    RewardText(text: reward, prominent: true)
+                }
+            }
+                }
+                .padding(AppTheme.pagePadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            if showsPresenter {
+                Image(modelView.presenterAsset)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 250, height: 250)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 4)
+                    .padding(.bottom, -6)
+            }
+
             HStack(spacing: 12) {
                 if modelView.showsStepBack {
                     Button(action: onRetreat) {
@@ -87,33 +111,45 @@ struct LessonView: View {
                         .frame(maxWidth: modelView.showsStepBack ? .infinity : nil)
                         .frame(minWidth: modelView.showsStepBack ? 0 : 300)
                         .background(
-                            palette.challenge.opacity(modelView.canLeaveStep ? 1 : 0.35),
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        )
-                        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .disabled(!modelView.canLeaveStep)
+                            palette.challenge.opacity(canAdvance ? 1 : 0.35),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    )
+                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .disabled(!canAdvance)
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .padding(.top, showsPresenter ? 0 : 12)
+            .padding(.bottom, 12)
             .frame(maxWidth: .infinity)
+            .background {
+                barColor
+                    .ignoresSafeArea(edges: .bottom)
+            }
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(Color.primary.opacity(0.14))
+                    .frame(height: 1)
+            }
+        }
+        .background {
+            AppBackdrop()
+                .ignoresSafeArea()
         }
     }
 
     @ViewBuilder
-    private func blockView(_ block: LessonBlockItem) -> some View {
+    private func blockView(_ block: LessonBlockItem, limitCode: Bool) -> some View {
         switch block.kind {
         case .text(let body):
             BodyText(text: body)
+        case .code(let source, let title):
+            codePanel(source: source, title: title, limit: limitCode)
         case .tip(let body):
             TextCallout(title: "Consejo", message: body, role: .tip)
         case .warning(let body):
             TextCallout(title: "Aviso", message: body, role: .warning)
-        case .code(let source, let title):
-            CodePanel(title: title) {
-                SwiftCodeText(source: source)
-            }
         case .challenge(let prompt):
             TextCallout(title: "Reto", message: prompt, role: .challenge)
         case .quiz(let question, let options, let verdict, let explanation, let earned):
@@ -378,6 +414,35 @@ struct LessonView: View {
                 guard case .blank(_, let word) = piece else { return true }
                 return word != nil
             }
+        }
+    }
+
+    private var showsPresenter: Bool {
+        guard modelView.currentBlocks.count == 1 else { return false }
+        switch modelView.currentBlocks[0].kind {
+        case .text, .tip:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private static func lineCount(_ source: String) -> Int {
+        source.split(separator: "\n", omittingEmptySubsequences: false).count
+    }
+
+    @ViewBuilder
+    private func codePanel(source: String, title: String?, limit: Bool) -> some View {
+        let panel = CodePanel(title: title) {
+            SwiftCodeText(source: source)
+        }
+        if limit && Self.lineCount(source) > 8 {
+            ScrollView {
+                panel
+            }
+            .frame(height: 220)
+        } else {
+            panel
         }
     }
 

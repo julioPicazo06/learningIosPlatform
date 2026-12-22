@@ -249,6 +249,7 @@ final class LessonModelView {
     private let lesson: Lesson
     private let progress: LearningProgress
     let accentHex: String
+    let presenterAsset: String
     private let chipOrder: [Int: [String]]
     private let expectedWords: [Int: [String]]
     private var answers: [Int: StoredQuizAnswer] = [:]
@@ -259,16 +260,19 @@ final class LessonModelView {
     private var lessonReward = 0
     private var announcedLevel: Int?
     private var levelUpMessage: String?
+    private let stepGroups: [[Int]]
     private(set) var stepIndex = 0
 
     init(
         lesson: Lesson,
         progress: LearningProgress,
-        accentHex: String = "#A3D53E"
+        accentHex: String = "#A3D53E",
+        presenterAsset: String = "profesor_mapache_libro"
     ) {
         self.lesson = lesson
         self.progress = progress
         self.accentHex = accentHex
+        self.presenterAsset = presenterAsset
         var order: [Int: [String]] = [:]
         var expected: [Int: [String]] = [:]
         var fills: [Int: StoredFill] = [:]
@@ -300,6 +304,48 @@ final class LessonModelView {
             )
         }
         self.matches = matches
+        self.stepGroups = Self.stepGroups(in: lesson.blocks)
+    }
+
+    /// El código que explica un reto viaja en el mismo paso. Un archivo largo se desplaza en la vista.
+    private static func stepGroups(in blocks: [Block]) -> [[Int]] {
+        var groups: [[Int]] = []
+        var codes: [Int] = []
+        var notes: [Int] = []
+        for (index, block) in blocks.enumerated() {
+            switch block {
+            case .code:
+                codes.append(index)
+            case .tip:
+                groups.append([index])
+            case .warning:
+                if codes.isEmpty {
+                    groups.append([index])
+                } else {
+                    notes.append(index)
+                }
+            case .quiz, .fill, .order, .match:
+                groups.append(codes + notes + [index])
+                codes.removeAll()
+                notes.removeAll()
+            default:
+                appendLoose(&groups, codes: &codes, notes: &notes)
+                groups.append([index])
+            }
+        }
+        appendLoose(&groups, codes: &codes, notes: &notes)
+        return groups
+    }
+
+    private static func appendLoose(_ groups: inout [[Int]], codes: inout [Int], notes: inout [Int]) {
+        for index in codes {
+            groups.append([index])
+        }
+        for index in notes {
+            groups.append([index])
+        }
+        codes.removeAll()
+        notes.removeAll()
     }
 
     var title: String { lesson.title }
@@ -322,7 +368,7 @@ final class LessonModelView {
         return "\(solved) de \(required.count)"
     }
 
-    var stepCount: Int { lesson.blocks.count }
+    var stepCount: Int { stepGroups.count }
 
     var stepsCleared: Int {
         guard stepCount > 0 else { return 0 }
@@ -330,18 +376,30 @@ final class LessonModelView {
         return min(cleared, stepCount)
     }
 
-    var currentBlock: LessonBlockItem? {
+    var currentBlocks: [LessonBlockItem] {
         let items = blocks
-        guard items.indices.contains(stepIndex) else { return nil }
-        return items[stepIndex]
+        return stepBlockIndexes.compactMap { index in
+            items.indices.contains(index) ? items[index] : nil
+        }
+    }
+
+    /// Hay código de apoyo y un reto en el mismo paso.
+    var scrollsReferenceCode: Bool {
+        let indexes = stepBlockIndexes
+        let hasCode = indexes.contains { index in
+            guard lesson.blocks.indices.contains(index) else { return false }
+            if case .code = lesson.blocks[index] { return true }
+            return false
+        }
+        return hasCode && indexes.contains(where: stepNeedsSolve)
     }
 
     var canLeaveStep: Bool {
-        guard lesson.blocks.indices.contains(stepIndex) else { return false }
-        if stepNeedsSolve(stepIndex) {
-            return isSolved(stepIndex)
+        let indexes = stepBlockIndexes
+        guard !indexes.isEmpty else { return false }
+        return indexes.allSatisfy { index in
+            !stepNeedsSolve(index) || isSolved(index)
         }
-        return true
     }
 
     var isLastStep: Bool {
@@ -365,40 +423,61 @@ final class LessonModelView {
     }
 
     var stepCaption: String {
-        guard lesson.blocks.indices.contains(stepIndex) else { return "" }
+        guard stepGroups.indices.contains(stepIndex) else { return "" }
         return "Paso \(stepIndex + 1) de \(stepCount) · \(stepKindTitle)"
     }
 
+    private var stepBlockIndexes: [Int] {
+        guard stepGroups.indices.contains(stepIndex) else { return [] }
+        return stepGroups[stepIndex]
+    }
+
     private var stepKindTitle: String {
-        switch lesson.blocks[stepIndex] {
+        guard let index = stepBlockIndexes.last, lesson.blocks.indices.contains(index) else { return "" }
+        switch lesson.blocks[index] {
         case .text:
-            "Lectura"
+            return "Lectura"
         case .tip:
-            "Consejo"
+            return "Consejo"
         case .warning:
-            "Aviso"
+            return "Aviso"
         case .code:
-            "Código"
+            return "Código"
         case .quiz:
-            "Ejercicio"
+            return "Ejercicio"
         case .fill:
-            "Completa"
+            return "Completa"
         case .order:
-            "Ordena"
+            return "Ordena"
         case .match:
-            "Relaciona"
+            return "Relaciona"
         case .bug, .sort, .compare, .checklist:
-            "Reto"
+            return "Reto"
         case .architecture:
-            "Diagrama"
+            return "Diagrama"
         case .widget:
-            "Simulador"
+            return "Simulador"
         }
     }
 
     func advanceStep() {
         guard canLeaveStep, stepIndex + 1 < stepCount else { return }
         stepIndex += 1
+    }
+
+    func forceAdvance() {
+        guard stepIndex + 1 < stepCount else { return }
+        stepIndex += 1
+    }
+
+    /// Marca la lección lista sin exigir los retos. Lo usa el modo desarrollo.
+    func completeWithoutChallenges() {
+        let previous = progress.level
+        let bonus = progress.markReady(lessonID: lesson.id)
+        noteLevelChange(from: previous)
+        if bonus > 0 {
+            lessonReward = bonus
+        }
     }
 
     func retreatStep() {

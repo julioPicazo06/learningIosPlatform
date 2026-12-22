@@ -14,66 +14,58 @@ nonisolated enum HomeRoute: Hashable, Sendable {
 }
 
 struct HomeController: View {
-    private static let splashDurationNanoseconds: UInt64 = 400_000_000
-
     @State private var modelView: HomeModelView
     @State private var progress: LearningProgress
+    @State private var development: DevelopmentSettings
     @State private var selectedCourseID: String
     @State private var path = NavigationPath()
     @State private var hidesCourseBar = false
     @State private var backClaims: [BackClaim] = []
-    @State private var showsSplash = true
-    @State private var didScheduleSplash = false
+    @State private var developmentNote: String?
+    @State private var developmentNoteToken = 0
 
     init() {
         let progress = LearningProgress(snapshot: ProgressArchive.load())
         progress.onChange = { ProgressArchive.save($0) }
-        let modelView = HomeModelView(progress: progress)
+        let modelView = HomeModelView(courses: [], progress: progress)
         _progress = State(initialValue: progress)
         _modelView = State(initialValue: modelView)
-        _selectedCourseID = State(initialValue: modelView.rows.first?.id ?? "")
+        _development = State(initialValue: DevelopmentSettings())
+        _selectedCourseID = State(initialValue: "")
     }
 
     var body: some View {
-        ZStack {
-            VStack(spacing: 0) {
-                if !hidesCourseBar {
-                    CourseBar(
-                        avatarAsset: modelView.avatarAssetName,
-                        avatarSpecies: modelView.avatarSpecies,
-                        name: selectedCourse?.name ?? "Curso",
-                        action: openProgress,
-                        onBack: backClaims.last?.action
-                    )
-                }
-                NavigationStack(path: $path) {
-                    Group {
-                        if let course = selectedCourse {
-                            CourseController(course: course, progress: progress)
-                                .id(course.id)
-                        }
-                    }
-                    .navigationDestination(for: HomeRoute.self) { route in
-                        switch route {
-                        case .progress:
-                            StandingController(
-                                progress: progress,
-                                selectedCourseID: selectedCourseID,
-                                onSelect: chooseCourse,
-                                onChooseAvatar: openAvatars
-                            )
-                        case .avatars:
-                            AvatarController(progress: progress)
-                        }
-                    }
-                }
+        VStack(spacing: 0) {
+            if !hidesCourseBar {
+                CourseBar(
+                    avatarAsset: modelView.avatarAssetName,
+                    avatarSpecies: modelView.avatarSpecies,
+                    name: selectedCourse?.name ?? "Curso",
+                    action: openProgress,
+                    onBack: backClaims.last?.action,
+                    showsDevelopment: development.skipsChallenges
+                )
             }
-            .opacity(showsSplash ? 0 : 1)
-
-            if showsSplash {
-                SplashView()
-                    .transition(.identity)
-                    .zIndex(1)
+            NavigationStack(path: $path) {
+                Group {
+                    if let course = selectedCourse {
+                        CourseController(course: course, progress: progress, development: development)
+                            .id(course.id)
+                    }
+                }
+                .navigationDestination(for: HomeRoute.self) { route in
+                    switch route {
+                    case .progress:
+                        StandingController(
+                            progress: progress,
+                            selectedCourseID: selectedCourseID,
+                            onSelect: chooseCourse,
+                            onChooseAvatar: openAvatars
+                        )
+                    case .avatars:
+                        AvatarController(progress: progress)
+                    }
+                }
             }
         }
         .environment(\.appPalette, AppTheme.bosque)
@@ -86,28 +78,53 @@ struct HomeController: View {
         .environment(\.popBack) { id in
             backClaims.removeAll { $0.id == id }
         }
+        .overlay(alignment: .bottom) {
+            if let developmentNote {
+                Text(developmentNote)
+                    .font(AppTheme.captionBoldFont)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(AppTheme.courseAccent, in: Capsule())
+                    .padding(.bottom, 28)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: developmentNote)
         .background {
             #if os(iOS)
-            ThreeFingerTap(action: toggleExperience)
+            ThreeFingerTap(action: toggleDevelopment)
             #endif
         }
-        .onAppear {
-            guard !didScheduleSplash else { return }
-            didScheduleSplash = true
-            Task { @MainActor in
-                try? await Task.sleep(nanoseconds: Self.splashDurationNanoseconds)
-                showsSplash = false
-            }
+        .task {
+            await loadCatalogIfNeeded()
         }
     }
 
-    private func toggleExperience() {
-        if let stashed = ProgressArchive.loadStash() {
-            ProgressArchive.saveStash(nil)
-            progress.replace(with: stashed)
-        } else {
-            ProgressArchive.saveStash(progress.snapshot())
-            progress.resetExperience()
+    private func loadCatalogIfNeeded() async {
+        guard modelView.rows.isEmpty else { return }
+        let courses = await Task.detached(priority: .userInitiated) {
+            CatalogArchive.load()
+        }.value
+        guard !courses.isEmpty else { return }
+        modelView.use(courses)
+        if selectedCourseID.isEmpty {
+            selectedCourseID = courses[0].id
+        }
+    }
+
+    private func toggleDevelopment() {
+        development.skipsChallenges.toggle()
+        developmentNoteToken += 1
+        let token = developmentNoteToken
+        developmentNote = development.skipsChallenges
+            ? "Modo desarrollo activo"
+            : "Modo desarrollo apagado"
+        Task {
+            try? await Task.sleep(for: .seconds(1.6))
+            if developmentNoteToken == token {
+                developmentNote = nil
+            }
         }
     }
 

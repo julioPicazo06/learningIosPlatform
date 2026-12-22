@@ -24,10 +24,13 @@ struct CourseView: View {
                         title: world.title,
                         detail: "\(world.level) · \(world.lessonsLabel)",
                         art: SceneArt.headerAsset(worldID: world.id),
-                        plate: Color(hex: world.accentHex)
+                        plate: world.isOpen ? Color(hex: world.accentHex) : AppTheme.inkMuted,
+                        isLocked: !world.isOpen
                     )
                 }
                 .buttonStyle(.plain)
+                .disabled(!world.isOpen)
+                .padding(.leading, 12)
             }
         }
     }

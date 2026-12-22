@@ -142,25 +142,6 @@ final class LearningProgress {
         touch()
     }
 
-    /// Deja la experiencia en cero y conserva el avatar elegido.
-    func resetExperience() {
-        xp = 0
-        readyLessonIDs = []
-        failures = [:]
-        awarded = [:]
-        touch()
-    }
-
-    func replace(with snapshot: ProgressSnapshot) {
-        xp = snapshot.xp
-        readyLessonIDs = Set(snapshot.readyLessonIDs)
-        failures = Self.counts(in: snapshot.failures)
-        awarded = Self.counts(in: snapshot.awarded)
-        palette = snapshot.palette
-        avatarID = snapshot.avatarID
-        touch()
-    }
-
     func selectPalette(_ choice: PaletteChoice) {
         guard palette != choice else { return }
         palette = choice

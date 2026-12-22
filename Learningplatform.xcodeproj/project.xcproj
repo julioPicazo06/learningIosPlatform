@@ -36,6 +36,7 @@
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "G2UUARK345",
         "ENABLE_APP_SANDBOX": "YES",
+        "ENABLE_DEBUG_DYLIB": "NO",
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "EXCLUDED_SOURCE_FILE_NAMES[sdk=macosx*]": "LaunchScreen.storyboard",

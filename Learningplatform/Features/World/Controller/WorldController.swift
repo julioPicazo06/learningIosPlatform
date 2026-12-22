@@ -2,14 +2,20 @@ import SwiftUI
 
 struct WorldController: View {
     private let progress: LearningProgress
+    private let development: DevelopmentSettings
     @State private var modelView: WorldModelView
     @State private var selectedLessonID: String?
     @State private var lessonBackID: UUID?
     @Environment(\.pushBack) private var pushBack
     @Environment(\.popBack) private var popBack
 
-    init(world: World, progress: LearningProgress) {
+    init(
+        world: World,
+        progress: LearningProgress,
+        development: DevelopmentSettings = DevelopmentSettings()
+    ) {
         self.progress = progress
+        self.development = development
         _modelView = State(initialValue: WorldModelView(world: world, progress: progress))
     }
 
@@ -20,6 +26,8 @@ struct WorldController: View {
                     lesson: lesson,
                     progress: progress,
                     accentHex: modelView.accentHex,
+                    presenterAsset: SceneArt.presenterAsset(worldID: modelView.id),
+                    development: development,
                     onContinue: { continueFrom(lessonID) }
                 )
                 .id(lessonID)

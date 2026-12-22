@@ -14,12 +14,16 @@ nonisolated struct HomeCourse: Identifiable, Equatable, Sendable {
 
 @Observable
 final class HomeModelView {
-    private let courses: [Course]
+    private var courses: [Course]
     private let progress: LearningProgress
 
-    init(courses: [Course] = Catalog.courses, progress: LearningProgress = LearningProgress()) {
+    init(courses: [Course] = [], progress: LearningProgress = LearningProgress()) {
         self.courses = courses
         self.progress = progress
+    }
+
+    func use(_ courses: [Course]) {
+        self.courses = courses
     }
 
     var level: Int { progress.level }

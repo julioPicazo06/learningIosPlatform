@@ -2,19 +2,24 @@ import SwiftUI
 
 struct LessonController: View {
     @State private var modelView: LessonModelView
+    private let development: DevelopmentSettings
     private let onContinue: () -> Void
 
     init(
         lesson: Lesson,
         progress: LearningProgress,
         accentHex: String = "#A3D53E",
+        presenterAsset: String = "profesor_mapache_libro",
+        development: DevelopmentSettings = DevelopmentSettings(),
         onContinue: @escaping () -> Void = {}
     ) {
         _modelView = State(initialValue: LessonModelView(
             lesson: lesson,
             progress: progress,
-            accentHex: accentHex
+            accentHex: accentHex,
+            presenterAsset: presenterAsset
         ))
+        self.development = development
         self.onContinue = onContinue
     }
 
@@ -30,14 +35,20 @@ struct LessonController: View {
             onPairMeaning: pairMeaning,
             onCheck: check,
             onAdvance: advance,
-            onRetreat: retreat
+            onRetreat: retreat,
+            skipsChallenges: development.skipsChallenges
         )
         .hiddenNavigationBar()
     }
 
     private func advance() {
         if modelView.isLastStep {
+            if development.skipsChallenges {
+                modelView.completeWithoutChallenges()
+            }
             onContinue()
+        } else if development.skipsChallenges {
+            modelView.forceAdvance()
         } else {
             modelView.advanceStep()
         }

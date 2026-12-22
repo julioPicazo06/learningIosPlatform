@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "profesor_zorro_varita.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

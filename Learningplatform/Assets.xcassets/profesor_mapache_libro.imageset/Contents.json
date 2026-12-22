@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "profesor_mapache_libro.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

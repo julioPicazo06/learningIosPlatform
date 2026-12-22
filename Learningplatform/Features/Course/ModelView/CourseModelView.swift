@@ -8,6 +8,7 @@ nonisolated struct CourseWorldItem: Identifiable, Equatable, Sendable {
     let level: String
     let accentHex: String
     let lessonCount: Int
+    let isOpen: Bool
 
     var lessonsLabel: String {
         lessonCount == 1 ? "1 lección" : "\(lessonCount) lecciones"
@@ -17,9 +18,11 @@ nonisolated struct CourseWorldItem: Identifiable, Equatable, Sendable {
 @Observable
 final class CourseModelView {
     private let course: Course
+    private let progress: LearningProgress
 
-    init(course: Course) {
+    init(course: Course, progress: LearningProgress) {
         self.course = course
+        self.progress = progress
     }
 
     var id: String { course.id }
@@ -28,17 +31,28 @@ final class CourseModelView {
     var summary: String { course.summary }
 
     var worlds: [CourseWorldItem] {
-        course.worlds.map { world in
-            CourseWorldItem(
+        let source = course.worlds
+        return source.enumerated().map { index, world in
+            let previousDone = index == 0 || isComplete(source[index - 1])
+            return CourseWorldItem(
                 id: world.id,
                 emoji: world.emoji,
                 title: world.title,
                 summary: world.summary,
                 level: world.level,
                 accentHex: world.accentHex,
-                lessonCount: world.lessons.count
+                lessonCount: world.lessons.count,
+                isOpen: previousDone
             )
         }
+    }
+
+    func canOpen(id: String) -> Bool {
+        worlds.first { $0.id == id }?.isOpen == true
+    }
+
+    private func isComplete(_ world: World) -> Bool {
+        !world.lessons.isEmpty && world.lessons.allSatisfy { progress.isReady(lessonID: $0.id) }
     }
 
     func world(id: String) -> World? {
